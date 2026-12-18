@@ -303,7 +303,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const mobile=matchMedia("(max-width: 768px), (pointer: coarse)").matches
 let wish=0,wishTime=-1,lastStar=-1000,sweep=600
 let intro=0,view=0,travel=0,target=0,zoom=1,tilt=.146
-let W,H,x0,y0,U,dpr,angle=-2.76,turnLeft=0,velocity=0,drag=null,auto=!reduced,spread=0,goal=0,last=0,clock=0,portrait=false
+let W,H,x0,y0,U,dpr,angle=-3.56,turnLeft=0,velocity=0,drag=null,auto=!reduced,spread=0,goal=0,last=0,clock=0,portrait=false
 const particles=[],glimmers=[],flakes=[]
 function sparkle(color){
  const b=buffer(48),a=b.getContext('2d')
@@ -338,13 +338,13 @@ function aurora(index){
  const v=buffer(960,300),g=v.getContext('2d')
  v.id=index?'curtain2':'curtain'
  const band=g.createLinearGradient(0,-165,0,48)
- ;['#0a224000','#2356832c','#208f934d','#44dcc276','#66efbe91','#2882871d','#15325900'].forEach((s,i)=>band.addColorStop([0,.35,.58,.71,.77,.89,1][i],index?s.replace('66efbe','509edf').replace('44dcc2','3b97bf'):s))
+ ;['#0a224000','#2356832c','#208f934d','#44dcc276','#66efbe91','#2882871d','#15325900'].forEach((s,i)=>band.addColorStop([0,.35,.58,.71,.77,.89,1][i],index?['#4f165500','#68225932','#b5419455','#f87ca799','#ffa2cfaa','#ae47c535','#732c8700'][i]:s))
  for(let i=-40;i<1040;i++){
   const a=i/960,t=a*TAU+index*.9
   const y=142+35*sin(t*1.22-2)+15*sin(t*2.38)+6*cos(t*4.2)
   const light=.49+.13*sin(i*.1)+.12*cos(i*.033)+.25*rand()
   g.setTransform(1,0,-.16+.11*cos(t),.89+.24*sin(i*.017),i,y+range(-1,1))
-  g.globalAlpha=light*(.32+.68*unit(abs(a-.5)*4))*(index?.59:.94)
+  g.globalAlpha=light*(.32+.68*unit(abs(a-.5)*4))*.94
   g.fillStyle=band;g.fillRect(0,-165,1.5,214)
  }
  g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='destination-in'
@@ -372,9 +372,9 @@ function ridges(g){
  }
 }
 function meteor(t){
- const age=(t+4)%13.7
- if(age>1.7)return
- const left=Math.floor((t+4)/13.7)%2
+ const age=t%10
+ if(t<10||age>1.7||reduced)return
+ const left=Math.floor(t/10)%2
  c.save();c.globalAlpha=.78*sin(age*PI/1.7)
  if(left){c.translate(W,0);c.scale(-1,1)}
  c.translate(W*(.06+.22*age),H*(.05+.12*age));c.rotate(.44)
@@ -497,7 +497,7 @@ function batch(){
  vec3 hue=attr.x<2.62?vec3(.84,.9,1.):vec3(1.,.78,.42);
  float twinkle=.73+.27*sin(attr.x+tm*attr.y);
  float wave=1.-smoothstep(0.,52.,abs(geom.x-flare.w));
- float power=attr.z*(.7+.29*sin(a))*(1.+wave*.47)*(2.36-.71*far);
+ float power=attr.z*(.7+.29*sin(a))*(1.+wave*.47)*((2.36-.71*far)*(1.+.046*sin(tm*1.18)));
  if(q == -1.5)hue=attr.w<.022?vec3(1.,.32,.53):vec3(.83,.9,1.);
  if(q>=0.){
   if(attr.w<.022)hue=vec3(1.,.41,.58);
@@ -676,7 +676,8 @@ function ground(t,f,c){
   const glow=.5+.5*sin(t*1.34+p)
   c.globalAlpha=fade*(1-f)*(.2+.72*glow)
   const px=u*(x*cosA-y*sinA),py=v*(x*sinA+y*cosA)
-  dot(c,i%3?ember:halo,px,py,1.4+2.6*glow)
+  dot(c,i%9===0?rose:i%3?ember:halo,px,py,(1.4+2.6*glow)*(1+view*.32*sin(p)))
+  if(view&&i%4===0)dot(c,i%8?rose:white,px+view*18*cos(t*.35+p),py+view*13*sin(t*.52+p),view*(2+glow*3))
   if(i%7===0&&glow>.67)dot(c,i%2?gold:white,px,py,9*ease((glow-.67)*3))
  }
  c.restore()
@@ -792,7 +793,7 @@ function place(t,ang,f){
   const sx=(W*.5-Math.min(W*.134,H*.102,105))*.95,sy=H*(portrait?.316:.302)
   x+=(sx*cos(orbit)-x)*f
   y+=(sy*sin(orbit)+6*sin(t*.8+i)+H*.48-y0-y)*f
-  const rot=(cos(a)*-.071+.02*sin(i*4+t*1.2)+.009*velocity)*(1-.56*f)+.18*(1-arrive)
+  const rot=(cos(a)*-.071+.02*sin(i*4+t*1.2)+.009*velocity+.036*wind*energy*sin(i*1.7+t*2.4))*(1-.56*f)+.18*(1-arrive)
   let sz=(.41+.02*z)*U*(1-f)+f*Math.min(W/458,H/660,1.44)*(.95+.29*depth)
   if(document.activeElement===e&&f>.9)sz*=1.045
   e.starX=x;e.starY=y
@@ -826,7 +827,7 @@ function stardust(t,fade){
  if(fade<.001)return
  c.save()
  for(let i=0;i<thread.length;i++){
-  const [u,a,r,y,p]=thread[i],theta=a+angle-.13*energy*wind,z=sin(theta)
+  const [u,a,r,y,p]=thread[i],theta=a+angle-.16*energy*wind*(.85+.27*sin(a+t)),z=sin(theta)
   if(z<=.11)continue
   const alpha=fade*ease((z-.11)/.52)*ease(u*10)*ease((1-u)*11)*ease((intro-1.6-1.95*(1-u))/.65)
   if(alpha<.01)continue
@@ -839,20 +840,59 @@ function stardust(t,fade){
  }
  c.restore()
 }
-function fireworks(t,fade){
- if(reduced||fade<.02)return
- const cycle=(t+1.2)/5.9,n=Math.floor(cycle),p=(cycle-n)*3.05
- if(p>=1)return
+// Timed against the same scene clock so the sky, reflections and pause stay together.
+function winter(t,fade){
+ if(!fade)return
+ const time=t/.635,shore=y0+173*U
  c.save()
- const radius=Math.min(W*.137,H*.105)
- c.translate(W*(.813+.028*sin(n*7)),H*(portrait?.225:.253)+radius*.3*cos(n*3))
- const brightness=fade*ease(p*9)*(1-ease((p-.31)/.69))
- for(let j=0;j<63;j++){
-  const a=j*2.39996+n,r=radius*(.36+.64*sin(74*j+n)**2)
-  for(let k=0;k<5;k++){
-   const h=Math.max(0,p-k*.017),d=r*(1-(1-h)**3)
-   c.globalAlpha=brightness*(1-k*.19)*(.67+.28*cos(j+p*13))
-   dot(c,j%4===0?rose:j%7?ember:white,cos(a)*d,sin(a)*d+radius*.67*h*h,k?2.25:4.4)
+ for(let i=0;i<18;i++){
+  const x=W*(i%2?.885:.105)+sin(31*i)*Math.min(W*.075,76)
+  const y=shore-6-abs(sin(9*i))*8
+  c.globalAlpha=fade*ease(intro/2.4)*(.43+.14*cos(t+i))
+  dot(c,ember,x,y,4+i%4)
+  c.fillStyle='#ffd89b';c.fillRect(x,y,1.6,1)
+ }
+ for(let j=0;j<2;j++){
+  const x=W*(j?.82:.17)+W*.025*sin(t*.57+j)
+  ripple(x,j?'#ff96c8':'#67e7c2',fade*ease(intro/2)*.16,t+j)
+ }
+ function ripple(x,color,level,phase){
+  c.fillStyle=color
+  for(let i=0;i<68;i++){
+   const u=i/68
+   c.globalAlpha=level*(1-u)*(.48+.46*sin(phase*2+i*12.83))
+   c.fillRect(x+sin(i*94.7)*W*.068*(1-u)+5*sin(i+phase)-8,shore+5+u*U*138,8+15*cos(i)**2,1.3)
+  }
+ }
+ if(!reduced){
+  for(let j=0;j<3;j++){
+   burst(j,(time-5.88-j*.46)/2.65,j,1-wish)
+   if(wishTime>=0)burst(j,(wishTime-1.48-j*.39)/2.92,12+j,1)
+  }
+  const n=Math.floor((time-10.1)/4)
+  if(n>=0){
+   burst((n*2+1)%3,(time-10.1-4*n)/2.85,n+3,1-wish)
+   if(n%4===2)burst((n*2+2)%3,(time-10.92-4*n)/2.8,n+5,1-wish)
+  }
+ }
+ function burst(j,p,n,amount){
+  if(p<=0||p>=1||amount<.01)return
+  const x=W*([.16,.818,.878][j]+.022*sin(n*11))
+  const y=j===2?Math.min(shore-H*.092,H*.46):H*(portrait?.213:.245)+H*.035*cos(n*4)
+  const radius=Math.min(W*.135,H*.104)*(j===2?.72:1)
+  const bright=fade*amount*ease(p*10)*(1-ease((p-.29)/.71))
+  const color=['#ffd398','#ffa0c6','#c5ddff'][n%3],spark=[ember,rose,white][n%3]
+  ripple(x,color,bright*.58,t+n)
+  c.globalAlpha=bright*.22
+  corona(c,x,y,radius*1.7,[color+'77',color+'00'])
+  corona(c,x,shore-22,1.8*radius,[color+'55',color+'00'],1,.45)
+  for(let i=0;i<54;i++){
+   const a=i*2.39996+n,r=radius*(.33+.67*sin(74*i+n)**2)
+   for(let k=0;k<4;k++){
+    const h=Math.max(0,p-k*.019),d=r*(1-(1-h)**3)
+    c.globalAlpha=bright*(1-k*.23)*(.68+.29*cos(i+p*15))
+    dot(c,i%7?spark:ember,x+cos(a)*d,y+sin(a)*d+radius*.74*h*h,k?2.65:5.3)
+   }
   }
  }
  c.restore()
@@ -875,13 +915,13 @@ function reflection(t,fade){
 }
 function snow(t){
  for(let i=0,n=mobile?305:542;i<n;i++){
-  const [xx,yy,v,p]=flakes[i],l=i%31===0?3:i%10<6?0:i%10<9?1:2
+  const [xx,yy,v,p]=flakes[i],l=i%10<6?0:i%10<9?1:2
   const x=((xx*W+sin(p+t*.34)*(7+l*10)+sin(t*.36)*(3+l*6)+sin(angle*.5)*(6+12*l)+W)%W)
   const y=(yy*(H+34)+t*(7+v*9+l*l*9))%(H+34)-17
-  c.globalAlpha=(.32+.18*v+.15*cos(t*.8+p))*(l===3?.46:l===2?.84:1)
+  c.globalAlpha=(.32+.18*v+.15*cos(t*.8+p))*(l===2?.78:1)
   if(!l){c.fillStyle='#dceaff';c.fillRect(x,y,1.25+v,1.25+v)}
   else{
-   dot(c,halo,x,y,l===1?4+v*4:l===2?9+v*9:18+v*13)
+   dot(c,halo,x,y,l===1?4+v*4:8+v*7)
    if(l===1){c.fillStyle='#f0f8ff';c.fillRect(x-1.35,y-1.35,2.7,2.7)}
   }
  }
@@ -916,7 +956,7 @@ function restart(){
  goal=spread=travel=target=view=wish=energy=heading=drive=releaseLevel=wind=landing=velocity=turnLeft=0
  windAge=9
  lastStar=-1000;wishTime=-1;drag=null
- clock=intro=last=0;angle=-2.76
+ clock=intro=last=0;angle=-3.56
  $('#scatter span').textContent='散开星光'
  updateHint()
 }
@@ -951,7 +991,8 @@ function frame(ms){
  $('#starWords').style.opacity=ease((wishTime-1.23)/.82)*(1-ease((wishTime-4.05)/.86))
  $('.words').style.opacity=(1-ease(spread*1.95))*ease((intro-3.56)/1.05)*(1-wish)*(1-ease(view*1.67))
  const dusk=ease(intro/1.85)
- veil.style.opacity=silkSky.style.opacity=(1-.85*far)*.72*dusk
+ silkSky.style.opacity=(1-far)*(.71+.07*sin(clock*.57))*dusk
+ veil.style.opacity=(1-far)*(.67+.09*cos(clock*.57)+.22*wish)*dusk
  sky.style.opacity=dusk*(.84-.55*far-.44*ease(spread)*(1-far))
  canvas.style.opacity=ease(intro/.34)
  surface.style.opacity=layer.style.opacity=ease(intro/.34)
@@ -969,7 +1010,7 @@ function frame(ms){
   if(abs(turnLeft)<.0001)turnLeft=0
  }
  if(active&&!drag&&wishTime<0){
-  if(auto&&intro>=5.14&&!(matchMedia('(hover: hover)').matches&&$('#frames').matches(':hover')))angle+=dt*.074*ease((intro-5.14)/.82)
+  if(auto&&(intro<5.23||!(matchMedia('(hover: hover)').matches&&$('#frames').matches(':hover'))))angle+=dt*(.074+.073*(1-ease((intro-2.25)/3)))
   angle+=velocity*dt;velocity*=Math.exp(-2.3*dt)
  }
  spread+=Math.sign(goal-spread)*Math.min(abs(goal-spread),reduced?1:dt*.36)
@@ -977,7 +1018,7 @@ function frame(ms){
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.clearRect(0,0,canvas.width,canvas.height)
  c.setTransform(dpr,0,0,dpr,0,0);c.globalCompositeOperation='lighter'
  place(t,angle,f)
- fireworks(t,(1-f)*(1-wish)*(1-view));snow(t);meteor(t)
+ winter(t,(1-f)*(1-view));snow(t);meteor(t/.635)
  c.globalAlpha=1;c.translate(x0,y0);c.scale(U,U)
  under.setTransform(1,0,0,1,0,0);under.clearRect(0,0,surface.width,surface.height)
  under.setTransform(dpr*U,0,0,dpr*U,x0*dpr,y0*dpr);under.globalCompositeOperation='lighter'
@@ -990,6 +1031,14 @@ function frame(ms){
   dot(c,gold,0,-244,15);c.restore()
  }
  stardust(t,(1-f)*(1-wish))
+ c.save()
+ for(let i=0;i<15;i++){
+  const a=angle+i*2.4,h=.13+.82*((i*7)%15)/15,r=h*182
+  const pulse=Math.max(0,cos(t*1.96+i*17))**18
+  c.globalAlpha=(1-wish)*(1-f)*ease((intro-2.6)/1.5)*ease(sin(a)*3)*pulse*.86
+  if(c.globalAlpha>.02)dot(c,i%3?white:gold,cos(a)*r,-239+452*h+sin(a)*r*tilt,11+12*pulse)
+ }
+ c.restore()
  guides(intro);paint(glimmers,t,angle,f,1);star(t,1-(1-f)*(1-wish)*ease((intro-4.59)/.74));nova()
  c.setTransform(dpr,0,0,dpr,0,0);constellation(t,f)
 
