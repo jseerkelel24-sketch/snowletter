@@ -127,26 +127,32 @@ main{cursor:grab;background:#020612}
 @media(max-aspect-ratio:1/1){.words{right:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 57px);width:min(45vw,18vh)}.words p{font-size:16px;letter-spacing:.12em}.tip{top:9.8%;font-size:11px}}
 @media(max-height:720px){}
 @media(max-height:510px){.words{bottom:6%}.words p{font-size:13px}}
-@media(prefers-reduced-motion:no-preference){#viewer[open]{animation:reveal .32s cubic-bezier(.22,.8,.24,1)}}
+@media(prefers-reduced-motion:no-preference){#viewer[open]{animation:reveal .72s cubic-bezier(.32,.1,.2,1)}}
 @keyframes reveal{from{opacity:.1;transform:translate(var(--fromX,0px),var(--fromY,0px)) scale(.13)}}
 header{justify-content:flex-end}
 nav .glass,#scatter{background:linear-gradient(135deg,#cddbeb17,#08172775);box-shadow:0 5px 25px #0002,inset 0 1px #fff1;border:1px solid #f4dfb54d;backdrop-filter:blur(9px);color:#ffefce}
 nav .glass{border-color:#fffcde24}
-nav,#scatter,.tip{transition:opacity .8s}
+nav,#scatter,.tip{transition:opacity 1.45s ease-in-out}
 main.idle nav:has(:focus-visible),main.idle #scatter:focus-visible{opacity:1;pointer-events:auto}
 main:not(.idle) nav,main:not(.idle) #scatter{transition-duration:.2s}
 main.idle nav,main.idle #scatter,main.idle .tip{opacity:0;pointer-events:none}
 #sky,#curtain,#curtain2{pointer-events:none}
-#curtain,#curtain2{top:0;bottom:auto;left:-12%;width:124%;height:39%;mix-blend-mode:screen;animation:drift 23s ease-in-out infinite alternate}
-#curtain2{height:36%;animation:drift 18s ease-in-out infinite alternate-reverse}
+#curtain,#curtain2{top:0;bottom:auto;left:-12%;width:124%;height:39%;mix-blend-mode:screen;animation:drift 40s ease-in-out infinite alternate}
+#curtain2{height:36%;animation:drift 33s ease-in-out infinite alternate-reverse}
 @keyframes drift{from{transform:translate3d(-6%,-7%,0) scaleY(.96)}to{transform:translate3d(6%,4%,0) scaleY(1.06)}}
 main.paused #curtain,main.paused #curtain2{animation-play-state:paused}
 .photo{border:1px solid #ead9b4;background:linear-gradient(136deg,#fffdf7 32%,#ece3d1);box-shadow:0 6px 16px #010512ad,0 1px 3px #2b1708a6,0 0 12px #f9cc722a}
 .photo b{position:absolute;width:14px;height:8px;left:43%;top:-4px;border-radius:2px;background:linear-gradient(110deg,#845217,#ffdf9b,#fffad9,#a66b29);box-shadow:0 2px 3px #39220496}
-.photo:before,.photo b{transition:opacity .55s}
+.photo:before,.photo b{transition:opacity 1.15s}
 .spread .photo:before,.spread .photo b{opacity:0}
 #viewer{background:linear-gradient(125deg,#fffef9,#f3ead9);border-radius:4px;padding:clamp(9px,1.5vw,18px);box-shadow:0 16px 80px #0009;touch-action:pan-y pinch-zoom;color:#564435}
 #viewer::backdrop{background:#0006128f;backdrop-filter:blur(9px)}
+@media(prefers-reduced-motion:no-preference){
+ #viewer[open]::backdrop{animation:veilIn .72s ease-in-out both}
+ #viewer[open].closing::backdrop{animation:veilOut .62s ease-in-out both}
+ @keyframes veilIn{from{opacity:0}to{opacity:1}}
+ @keyframes veilOut{from{opacity:1}to{opacity:0}}
+}
 #viewer .close{color:white;background:#04071099;border:1px solid #fffa}
 #large{border-radius:1px;max-height:65vh;max-height:65dvh;min-width:min(73vw,340px)}
 #memory{font:clamp(15px,1.5vw,19px)/1.6 STSong,"Songti SC",serif;text-align:center;letter-spacing:.12em;margin:16px auto 2px}
@@ -160,7 +166,7 @@ main.paused #curtain,main.paused #curtain2{animation-play-state:paused}
 /* Keep the scene dark until the first rendered frame, including slow network loads. */
 main{background:radial-gradient(ellipse at 50% 62%,#0a111d 0%,#030817 59%,#020512 100%)}
 main.starting nav,main.starting .tip,main.starting #scatter{opacity:0;pointer-events:none;visibility:hidden}
-main:not(.idle) nav,main:not(.idle) #scatter,main:not(.idle) .tip{transition:opacity .72s}
+main:not(.idle) nav,main:not(.idle) #scatter,main:not(.idle) .tip{transition:opacity 1.25s ease-in-out}
 main.starting .words,main.starting canvas,.photo{opacity:0}
 #loading:empty{display:none}
 #source{margin:0;position:absolute;left:5.5%;top:34%;z-index:6;pointer-events:none;user-select:none;opacity:0;font:clamp(11px,1vw,16px)/1.9 ui-monospace,Consolas,"Liberation Mono",monospace;letter-spacing:.02em;color:#dbe7ee;text-shadow:0 1px 5px #010611;white-space:pre}
@@ -236,8 +242,6 @@ main.starting .words,main.starting canvas,.photo{opacity:0}
 <body>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0">
  <defs>
- <path id="arm" d="M12 12V1M9.5 3.5 12 6l2.5-2.5M10.5 7.5 12 9l1.5-1.5"></path>
- <symbol viewBox="0 0 24 24" id="flake"><use href="#arm"></use><use href="#arm" transform="rotate(60 12 12)"></use><use href="#arm" transform="rotate(120 12 12)"></use><use href="#arm" transform="rotate(180 12 12)"></use><use href="#arm" transform="rotate(240 12 12)"></use><use href="#arm" transform="rotate(300 12 12)"></use></symbol>
  <symbol viewBox="0 0 24 24" id="picture"><rect x="3" y="3" width="18" height="18" rx="3.5"></rect><circle cx="9" cy="9" r="1.8"></circle><path d="m4 18 4-4 3 3 5.5-6 4.5 5"></path></symbol>
  <symbol viewBox="0 0 24 24" id="mail"><rect x="2" y="5" width="20" height="14" rx="2.3"></rect><path d="m3 6 8 6a2 2 0 0 0 2 0l8-6M3 18l6-6m12 6-6-6"></path></symbol>
  <symbol viewBox="0 0 24 24" id="expand"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"></path></symbol>
@@ -294,92 +298,13 @@ function shine(color,arms){
 }
 const rose=shine('#ff98ae',true),white=shine('#bfddff',true),gold=shine('#ffbb63',true),halo=shine('#a7ceff'),ember=shine('#ffc077')
 function dot(c,b,x,y,r){c.drawImage(b,x-r,y-r,r*2,r*2)}
-// Bake the miniature ornaments once, then project them along with the tree.
-function ornament(kind){
- const tile=buffer(144),g=tile.getContext('2d')
- g.translate(72,72);g.lineJoin='round';g.lineCap='round'
- function path(d,fill,stroke,width=1){
-  const shape=new Path2D(d)
-  if(fill){g.fillStyle=fill;g.fill(shape)}
-  if(stroke){g.lineWidth=width;g.strokeStyle=stroke;g.stroke(shape)}
- }
- function metallic(x1,x2,colors){
-  const m=g.createLinearGradient(x1,0,x2,0)
-  colors.forEach((v,i)=>m.addColorStop(i/(colors.length-1),v))
-  return m
- }
- const brass=['#9a4a07','#ffcc4a','#fff7c6','#ffca54','#d17910','#a35304','#ffdf8b']
- const satin=['#7f1433','#d0446b','#ffacae','#ac234c','#821332']
- if(kind==='cane'){
-  g.rotate(.39)
-  const curve='M-18 51 V-30 A21 21 0 0 1 24 -30 V-23'
-  path(curve,null,'#631013',27)
-  path(curve,null,'#fff4d6',23)
-  g.lineCap='butt';g.setLineDash([14,14]);g.lineDashOffset=7
-  path(curve,null,'#c9143a',23);g.setLineDash([])
-  g.translate(-5,0)
-  path(curve,null,'#ffffff96',4)
- }else if(kind==='bow'){
-  for(let dir of [-1,1]){
-   g.save();g.scale(dir,1)
-   path('M2 -7 Q7 26 27 54 L33 38 53 42 Q27 15 21 -15Z',metallic(6,48,satin),'#ff9071',2)
-   path('M0 -7 Q54 -61 58 -28 Q66 22 41 13 L0 1Z',metallic(0,64,satin),'#ffb78a',2.5)
-   path('M5 -5 Q46 -28 51 5 Q36 -8 5 1Z','#880417')
-   path('M18 -17 Q51 -44 52 -29',null,'#ffb7a4',3)
-   g.restore()
-  }
-  path('M-10 -16 Q0 -21 10 -16 Q16 -6 10 6 Q0 11 -10 6 Q-16 -6 -10 -16Z',metallic(-12,12,brass),'#ffdc96',2)
- }else if(kind==='bell'){
-  path('M-8 -35 C-25 -63 25 -63 8 -35',null,'#ffe8a0',6)
-  path('M-46 28 C-22 6 -46 -33 0 -37 C46 -33 22 6 46 28Z',metallic(-45,45,brass),'#ffea98',3)
-  path('M-46 28 Q0 15 46 28 Q52 43 0 43 Q-52 43 -46 28Z','#6c3105','#ffd570',5)
-  path('M-11 31 Q-13 55 0 55 Q13 55 11 31Z',metallic(-10,10,brass),'#ffdc83',2)
-  path('M-36 14 Q0 5 36 14',null,'#fff2a5',4)
-  path('M0 -34 Q-39 -67 -34 -32 Q-25 -19 0 -34 Q39 -67 34 -32 Q25 -19 0 -34Z','#e60f22','#ffa68a',2)
- }else{
-  corona(g,0,0,70,['#bceaffaa','#ccd7df60','#7cdcff00'])
-  for(let i=0;i<6;i++){
-   g.rotate(PI/3)
-   path('M0 0V-56 M-15 -43 L0 -29 15 -43 M-13 -8 L0 -17 13 -8',null,'#9aa9b6',9)
-   path('M0 0V-56 M-15 -43 L0 -29 15 -43 M-13 -8 L0 -17 13 -8',null,'#f4ffff',5.7)
-  }
- }
- g.globalCompositeOperation='source-atop'
- const grad=g.createRadialGradient(-19,-26,1,0,0,65)
- ;['#fffcebab','#fffff000','#3d0e0922','#150309af'].forEach((v,i)=>grad.addColorStop(i/3,v))
- g.fillStyle=grad;g.fillRect(-72,-72,144,144)
- g.globalCompositeOperation='destination-over';g.shadowColor='#08030adb';g.shadowBlur=10;g.shadowOffsetY=7
- g.drawImage(tile,-72,-72)
- return tile
-}
-const decorations=['bow','flake','cane','bell'].map(ornament)
 const canvas=$('canvas'),c=canvas.getContext('2d')
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const mobile=matchMedia("(max-width: 768px), (pointer: coarse)").matches
 let wish=0,wishTime=-1,lastStar=-1000,sweep=600
 let intro=0,view=0,travel=0,target=0,zoom=1,tilt=.146
-let W,H,x0,y0,U,dpr,angle=-2.76,velocity=0,drag=null,auto=!reduced,spread=0,goal=0,last=0,clock=0,portrait=false
-const particles=[],glimmers=[],flakes=[],ornaments=[]
-function cutStone(long){
- const b=buffer(128),g=b.getContext('2d')
- g.translate(64,64);g.scale(long?.72:1,1)
- g.lineWidth=1.8;g.strokeStyle='#fee9ae';g.beginPath();g.moveTo(0,-64);g.lineTo(0,-37);g.stroke()
- const ring=[[-43,-13],[-24,-34],[20,-34],[43,-13],[0,long?58:42]]
- const center=[-6,-6]
- function facet(a,b,d,col){
-  g.beginPath();g.moveTo(...a);g.lineTo(...b);g.lineTo(...d);g.closePath()
-  g.fillStyle=col;g.fill();g.strokeStyle='#fff9eb99';g.lineWidth=.8;g.stroke()
- }
- for(let i=0;i<5;i++){
-  const a=ring[i],p=ring[(i+1)%5],m=[(a[0]+p[0])*.42,(a[1]+p[1])*.45]
-  facet(a,m,center,['#b68a4c','#fffbea','#dcac63','#fff7db','#af7c39'][i])
-  facet(m,p,center,['#fff2c1','#ffe8a4','#fff1cf','#e3bb74','#fff9dd'][i])
-  facet(a,m,p,['#ffda8e','#fff6c4','#dbad60','#b2823e','#f6cf85'][i])
- }
- dot(g,gold,-21,-26,17)
- return b
-}
-decorations.push(cutStone(false),cutStone(true))
+let W,H,x0,y0,U,dpr,angle=-2.76,turnLeft=0,velocity=0,drag=null,auto=!reduced,spread=0,goal=0,last=0,clock=0,portrait=false
+const particles=[],glimmers=[],flakes=[]
 function sparkle(color){
  const b=buffer(48),a=b.getContext('2d')
  corona(a,24,24,24,[color+'ff',color+'88',color+'29',color+'0d',color+'00'])
@@ -398,27 +323,12 @@ function plant(){
   const limbs=9+Math.floor(16*f)
   const a=TAU*(Math.floor(rand()*limbs)/limbs+row*.381966)+range(-.142,.142)
   const reach=(9+187*f)*(1+.052*sin(a*5+row)+.047*cos(a*8-row))
-  const q=pow(rand(),.49),r=reach*q
+  const loose=j%7===0,q=loose?.78+.22*rand():pow(rand(),.49),r=reach*q
   const y=-262+450*f+42*q-24*pow(q,5)+(7*sin(3*a+row)+4.7*sin(8*a+row*.7)+3.5*cos(15*a-row))*q+range(-1,1)*(11.6+5.4*(1-q))
   const l=rand(),p=particle(y,r,a,range(1.12,3.18)+l**9*4.06,pick(light),range(.24,.75)*(.43+.67*q)*(.77+.23*cos(4*a+row*.71)**2))
+  if(loose)p.flow=rand()
   particles.push(p)
-  if(l>.994)glimmers.push({...p,img:rand()>.47?white:gold,size:range(7,18)})
- }
- // A golden-angle spiral keeps neighbouring ornaments separated as the tree turns.
- for(let j=0;j<9;j++){
-  const u=Math.sqrt((j+1)/10)
-  const kind=[4,5,2,1,3,5,4,2,3][j]
-  const p=particle(-243+465*u,9+182*u,2.39996323*j+.36,
-   (kind>=4?13:kind===2?15:12)*(.85+.2*u),decorations[kind],1)
-  p.jewel=kind>=4;p.tilt=(p.jewel?.06:.18)*sin(j*11.3)
-  ornaments.push(p)
- }
- for(let i=0;i<5900;i++){
-  const q=rand(),arm=i%3
-  const p=particle(-188+395*q,25+150*q,rand()*TAU,range(1.3,3.8),arm===1?rose:ember,range(.3,.9))
-  p.trail=q;p.arm=arm
-  particles.push(p)
-  if(i%43===0)glimmers.push({...p,img:arm===1?rose:gold,size:range(5,12)})
+  if(l>.993)glimmers.push({...p,img:p.lag<.016?rose:rand()>.47?white:gold,size:range(7,18)})
  }
  for(let j=0;j<820;j++)flakes.push([rand(),rand(),rand(),rand()*TAU])
 }
@@ -475,44 +385,31 @@ function meteor(t){
 const surface=buffer(1),under=surface.getContext('2d')
 sky.id='sky';canvas.before(sky,silkSky,veil,surface,layer)
 const TOTAL=300000
-// Three independent, open trails. One sample table feeds WebGL and Canvas.
-const stride=171, paths=new Float32Array(stride*3*4)
-let opening=0,wind=0,pull=0,flutter=0,windSpeed=0,throwTarget=0
+// One continuous envelope. A new gesture takes over the current drift, even during the return.
+let energy=0,wind=0,heading=0,drive=0,releaseLevel=0,windAge=9,landing=0
 function swing(delta){
- if(reduced||spread>.65||wishTime>=0)return
- pull=Math.max(-1,Math.min(1,pull+delta*3.8))
- throwTarget=unit(throwTarget+abs(delta)*4.9)
+ if(reduced||spread>.65||wishTime>=0||!delta)return
+ if(windAge>=.98){drive=energy;heading=wind}
+ drive=unit(drive+abs(delta)*1.68)
+ heading=Math.max(-1,Math.min(1,heading+delta*2.5))
+ windAge=0
 }
 function advanceWind(dt){
- // Fast takeoff, then let the outer sparks linger after the finger stops.
- opening+=(throwTarget-opening)*(1-Math.exp(-(throwTarget>opening?15:2.55)*dt))
- throwTarget*=Math.exp(-4.4*dt)
- for(let left=dt;left>0;left-=.012){
-  const h=Math.min(.012,left)
-  windSpeed+=h*(110*(pull-wind)-15*windSpeed)
-  wind+=h*windSpeed
-  pull*=Math.exp(-4.3*h)
- }
- flutter+=dt*opening*2
- if(opening<.0005&&throwTarget<.0005)opening=0
-}
-function shapeTrails(turn){
- const energy=unit(opening),drift=unit(3.8*(opening-throwTarget))
- const width=Math.min(1.12,W/(2*U*251))
- for(let arm=0;arm<3;arm++){
-  for(let n=0;n<stride;n++){
-   const q=n/(stride-1),j=(n+stride*arm)*4
-   const phase=turn+2.76+TAU*(q+arm/3)-wind*(.49+q*.59)
-   const depth=sin(phase),wave=sin(12*q+2.1*arm+flutter)
-   const r=(72+171*q+wave*7+drift*22)*width
-   // Only the part of a rear arc outside the boughs catches light.
-   const front=ease((depth+.24)/.72)
-   const a=cos(phase)
-   paths[j]=r*a
-   paths[j+1]=-174+377*q+(44+13*q)*depth+6*wave-17*drift
-   paths[j+2]=(13+15*sin(PI*q))*(.7+.42*energy+drift*1.44)
-   paths[j+3]=ease(q*8)*ease((1-q)*7)*(.085+.915*Math.max(front,ease((abs(a)-.56)*2.75)))
-  }
+ if(windAge>=5)return
+ windAge+=dt
+ if(windAge<.98){
+  const soft=1-ease((windAge-.18)/.8)
+  wind+=(heading-wind)*(1-Math.exp(-dt*2.15*soft))
+  energy+=(drive-energy)*(1-Math.exp(-dt*1.24*soft))
+  releaseLevel=energy
+  // A slow sustained rotation only stirs the nearest lights.
+  if(windAge<.075)drive*=Math.exp(-dt*1.16)
+  landing*=Math.exp(-dt*3)
+ }else{
+  const home=ease((windAge-.98)/4.02)
+  energy=releaseLevel*(1-home)
+  landing=releaseLevel*home
+  if(windAge>=5)energy=heading=drive=releaseLevel=wind=landing=0
  }
 }
 function buildPoints(){
@@ -524,17 +421,13 @@ function buildPoints(){
   data[idx++]=phase;data[idx++]=speed;data[idx++]=alpha;data[idx++]=rand()*.18
   data[idx++]=cos(q)*dist;data[idx++]=sin(q)*dist;data[idx++]=v*rad;data[idx++]=tag
  }
- for(let i=0;i<210000;i++){
-  const edge=i>=165000,row=Math.floor(14*pow(rand(),.61)),f=(row+1)/14,n=9+Math.floor(16*f)
+ for(let i=0;i<255000;i++){
+  const loose=i>=219000,edge=i>=175000,row=Math.floor(14*pow(rand(),.61)),f=(row+1)/14,n=9+Math.floor(16*f)
   const a=TAU*(Math.floor(rand()*n)/n+row*.381966)+range(-.142,.142)
-  const q=edge?.66+.34*pow(rand(),.67):pow(rand(),.48),r=q*(9+187*f)*(1+.052*sin(a*5+row)+.047*cos(a*8-row))
+  const q=loose?.78+.22*rand():edge?.66+.34*pow(rand(),.67):pow(rand(),.48),r=q*(9+187*f)*(1+.052*sin(a*5+row)+.047*cos(a*8-row))
   const y=-262+450*f+42*q-24*pow(q,5)+(7*sin(3*a+row)+4.7*sin(8*a+row*.7)+3.5*cos(15*a-row))*q+range(-1,1)*(11.6+5.4*(1-q))
   const rare=rand()**26
-  push(y-(row===0?20*(1-q):0),r,a,range(.52,1.32)+rare*2.36,(.135+.46*q)*(.73+.27*cos(4*a+row*.71)**2)*(.43+rare*.71)*(1-.63*ease((q-.88)/.12)),edge?-1.5:-1)
- }
- for(let i=0;i<30000;i++){
-  const q=rand()
-  push(-188+395*q,i%3,rand()*TAU,range(.76,2.05),range(.18,.76),q)
+  push(y-(row===0?20*(1-q):0),r,a,range(.52,1.32)+rare*2.36,(.135+.46*q)*(.73+.27*cos(4*a+row*.71)**2)*(.356+rare*.665)*(1-.63*ease((q-.88)/.12)),loose?rand():edge?-1.5:-1)
  }
  for(let i=0;i<15000;i++){
   const a=rand()*TAU,sector=PI/5,j=Math.floor(a/sector),u=a/sector-j
@@ -544,14 +437,6 @@ function buildPoints(){
   const x=k*((1-u)*(j%2?11:27)*cos(b)+u*s*cos(b+sector))
   const y=k*((1-u)*(j%2?11:27)*sin(b)+u*s*sin(b+sector))
   push(y,x,j,range(.52,1.55),(.12+.26*k)*(j%2?.42:1),-2)
- }
- const masks=decorations.map(tile=>tile.getContext('2d').getImageData(0,0,tile.width,tile.height))
- for(let i=0;i<15000;i++){
-  const j=i%9,p=ornaments[j],mask=masks[decorations.indexOf(p.img)]
-  let x,y,m,tries=0
-  do{if(++tries>500)throw Error("Particle mask unavailable");x=Math.floor(rand()*mask.width);y=Math.floor(rand()*mask.height);m=(y*mask.width+x)*4}while(mask.data[m+3]<146||mask.data[m]<70)
-  const tint=mask.data[m+1]<80?1:0
-  push(p.y,p.r,p.a,range(.72,1.65),mask.data[m]/1080,-3-j,(x/mask.width-.5)*p.size*2,(y/mask.height-.5)*p.size*2+100*tint)
  }
  for(let i=0;i<30000;i++)push(rand(),rand(),rand()*TAU,range(.6,1.6),rand()**4*.32,-15)
  if(idx!==data.length)throw Error('point count')
@@ -572,13 +457,13 @@ function batch(){
  layout(location=2) in vec4 drift;
  uniform vec4 screen,anim,cam,flare;
  uniform float quiet;
- uniform highp sampler2D windPath;
+ uniform float landing;
  out vec3 color;
  void main(){
  float u=cam.x,tm=anim.x,angle=anim.y,intro=anim.z,far=cam.y;
  float q=drift.w;
  float b=smoothstep(0.,.82,anim.w-attr.w);
- bool star=q == -2., charm=q<=-3.&&q> -15., skyPoint=q == -15.;
+ bool star=q == -2., skyPoint=q == -15.;
  float height=clamp((224.-geom.x)/477.,0.,1.);
  float age=intro-.04-1.74*height-.30*attr.w/.18;
  float progress=clamp(age/(.85+.64*height),0.,1.);
@@ -587,18 +472,19 @@ function batch(){
  float r=geom.y;
  float vis=smoothstep(0.,.29,age);
  if(quiet>0.)lift=1.;
- vec4 trail=vec4(0.);
- float breeze=clamp(flare.x,0.,1.);
- float gust=0.;
- if(q>=0.){
-  r=(18.+153.*q)*(.62+.35*drift.z);
-  if(breeze>.001){
-   float index=q*170.;
-   int n=min(169,int(index));
-   int base=int(geom.y)*171;
-   trail=mix(texelFetch(windPath,ivec2(base+n,0),0),texelFetch(windPath,ivec2(base+n+1,0),0),index-float(n));
-   gust=smoothstep(.0,.42,breeze);
-  }
+ float flight=0.,up=0.;
+ // Use the branch itself as the moving anchor, with varied delay and curved paths.
+ if(q>=0.&&flare.x>0.){
+  flight=smoothstep(q*.36,.79+.21*q,flare.x);
+  float arc=flight*(1.-flight);
+  float flutter=sin(attr.x+tm*.72);
+  float distanceOut=(.62+.38*(1.-height))*(84.+80.*drift.z+28.*drift.x);
+  float margin=max(18.,screen.x*.47/u-r);
+  float reach=max(14.,min(distanceOut,margin*(.8+.28*drift.y)));
+  r+=flight*reach;
+  a-=flare.y*(flight*(.19+.18*drift.y)+arc*.58);
+  a+=flight*(.22*drift.x+.09*flutter);
+  up=flight*(27.+58.*drift.y+11.*flutter)+arc*(36.+28.*drift.z);
  }
  if(lift<1.){
   a+=(1.-lift)*(3.9+3.*height);
@@ -606,49 +492,25 @@ function batch(){
   vis*=.18+.82*lift;
  }
  float z=sin(a)*r,k=980./(980.-z);
- float y=mix(232.+drift.y*10.,geom.x,lift);
+ float y=mix(232.+drift.y*10.,geom.x,lift)-up;
  vec2 pos=vec2(cos(a)*r*k,y+z*cam.z)*u+screen.zw;
- if(gust>0.){
-  float scatter=.035+pow(attr.w/.18,2.)*1.18+(1.-breeze)*.14;
-  vec2 displace=drift.xy*trail.z*scatter;
-  vec2 bias=vec2(sin(tm*1.25+geom.z),cos(tm+geom.z))*(1.-breeze)*7.;
-  pos=mix(pos,screen.zw+(trail.xy+displace+bias)*u,gust);
-  k=1.;
- }
  vec3 hue=attr.x<2.62?vec3(.84,.9,1.):vec3(1.,.78,.42);
  float twinkle=.73+.27*sin(attr.x+tm*attr.y);
  float wave=1.-smoothstep(0.,52.,abs(geom.x-flare.w));
  float power=attr.z*(.7+.29*sin(a))*(1.+wave*.47)*(2.36-1.42*far);
- if(q == -1.5)hue=attr.w<.037?vec3(1.,.25,.47):vec3(.83,.9,1.);
+ if(q == -1.5)hue=attr.w<.022?vec3(1.,.32,.53):vec3(.83,.9,1.);
  if(q>=0.){
-  float intensity=trail.w*(.27+.73*breeze)*gust;
-  hue=mix(hue,geom.y==1.?vec3(1.,.44,.60):vec3(1.,.76,.39),gust);
-  power=attr.z*(.14*(1.-gust)+intensity*(.88+.48*twinkle));
-  vis*=max(1.-gust,trail.w);
+  if(attr.w<.022)hue=vec3(1.,.41,.58);
+  float touch=landing*(1.-smoothstep(.0,.11,flight))*smoothstep(0.,.09,flare.x-q*.36);
+  float shine=smoothstep(2.,3.6,geom.w);
+  power*=1.+flight*(.12+1.64*shine)+.85*touch;
+  k*=1.+.22*flight;
  }
  if(star){
-  k=1.;vis=smoothstep(4.59,5.12,intro);
+  k=1.;vis=smoothstep(4.59,5.33,intro);
   pos=screen.zw+u*vec2(geom.y,geom.x-270.+1.3*sin(tm*1.5));
   power=attr.z*(.6+.36*cos(geom.z+tm));
   hue=mod(geom.z,2.)<1.?vec3(1.,.69,.28):vec3(.85,.94,1.);
- }
- if(charm){
-  float start=2.89+mod((-q-3.)*7.,9.)*.145;
-  vis=smoothstep(start,start+.5,intro)*smoothstep(-.15,.36,sin(a));
-  bool red=attr.y>50.;
-  vec2 local=vec2(attr.x,attr.y-(red?100.:0.));
-  pos+=local*u*k;
-  bool jewel=q == -4.||q == -9.;
-  bool cane=q == -5.||q == -10.;
-  bool flake=q == -6.;
-  power=attr.z*(red?1.32:.76);
-  hue=red?vec3(1.,.026,.059):vec3(1.,.67,.27);
-  if(jewel)hue=vec3(1.,.76,.49);
-  if(cane&&!red)hue=vec3(1.,.95,.84);
-  if(cane&&red)power*=1.38;
-  if(flake)hue=vec3(1.,.76,.74);
-
-  twinkle=.75+.25*sin(geom.z+drift.x*5.+tm*2.);
  }
  if(skyPoint){
   pos=screen.xy*vec2(geom.y+.008*sin(tm*.25+geom.z),fract(geom.x+tm*.003));
@@ -660,7 +522,7 @@ function batch(){
   float s=sin(angle),co=cos(angle);
   depth=drift.z*co+drift.x*s;
   vec2 delta=vec2(drift.x*co-drift.z*s,drift.y);
-  float zoom=(.77+.23*(charm?1.4:attr.y)+.12*sin(tm*.31+attr.x))/(1.-depth*.24);
+  float zoom=(.77+.23*attr.y+.12*sin(tm*.31+attr.x))/(1.-depth*.24);
   vec2 dst=screen.xy*(.5+delta*zoom*.66);
   dst+=vec2(cos(attr.x+tm*.4),sin(attr.x+tm*.5))*10.;
   pos=mix(screen.zw,pos,1.-.18*sin(3.141593*b));
@@ -680,7 +542,7 @@ function batch(){
  power=mix(power,.29+.14*depth,b);
  power=mix(power,.135,wish);
  hue=mix(hue,mix(vec3(1.,.79,.44),vec3(1.,.33,.53),.5+.43*sin(3.*attr.x+tm*.65)),wish);
- if(!star&&!charm&&!skyPoint&&q<0.&&attr.w<.0016){
+ if(!star&&!skyPoint&&q<0.&&attr.w<.0016){
   hue+=vec3(.16,.04,.25)*pow(twinkle,6.);
  }
  color=hue*twinkle*power*vis*min(1.,size*size/.95);
@@ -693,22 +555,16 @@ function batch(){
  gl.linkProgram(program)
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
  gl.useProgram(program)
- const pathTexture=gl.createTexture()
- gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,pathTexture)
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST)
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST)
- gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA32F,stride*3,1)
- gl.uniform1i(gl.getUniformLocation(program,'windPath'),0)
  const data=buildPoints()
  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)
  for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.FLOAT,false,48,16*i)}
- const loc=['screen','anim','cam','flare','quiet'].map(x=>gl.getUniformLocation(program,x))
+ const loc=['screen','anim','cam','flare','quiet','landing'].map(x=>gl.getUniformLocation(program,x))
  gl.uniform1f(loc[4],reduced?1:0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE)
  return (t,f)=>{
-  if(opening>.001)gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,stride*3,1,gl.RGBA,gl.FLOAT,paths)
+  gl.uniform1f(loc[5],landing)
   gl.viewport(0,0,layer.width,layer.height);gl.clear(gl.COLOR_BUFFER_BIT)
   gl.uniform4f(loc[0],W,H,x0,y0);gl.uniform4f(loc[1],t,angle,intro,f)
-  gl.uniform4f(loc[2],U,view,tilt,dpr);gl.uniform4f(loc[3],opening,wind,wish,sweep)
+  gl.uniform4f(loc[2],U,view,tilt,dpr);gl.uniform4f(loc[3],energy,wind,wish,sweep)
   gl.drawArrays(gl.POINTS,0,TOTAL)
  }
 }
@@ -850,131 +706,41 @@ function nova(){
  const p=unit((intro-4.7)/1.12)
  if(p<=0||p>=1||reduced)return
  c.save();c.translate(0,-270)
- c.globalAlpha=.67*sin(PI*pow(p,.55))*(1-p)
+ c.globalAlpha=.67*sin(PI*pow(p,.85))*(1-p)
  dot(c,white,0,0,78+p*50)
  for(let j=0;j<56;j++){
-  const a=j*2.39996,r=(18+72*(.5+.5*cos(j*352)))*(1-pow(1-p,3))
-  c.globalAlpha=(1-p)*ease(p*10)
+  const a=j*2.39996,r=(18+72*(.5+.5*cos(j*352)))*(ease(p))
+  c.globalAlpha=(1-p)*ease(p*5.5)
   dot(c,j%5?ember:white,cos(a)*r,sin(a)*r+17*p*p,(j%5?3:8)*(1-p)+1.5)
  }
  c.restore()
 }
-// Front arcs are projected sections of three garlands on the rotating fir.
-const tiers=[[-136,63,33],[-11,112,38],[103,161,43]]
-function crystalChain(t,turn,f){
- if(f>.999||intro<1.65)return
- c.save();c.lineCap='round';c.lineJoin='round';c.globalCompositeOperation='source-over'
- for(let i=0;i<tiers.length;i++){
-  const [height,radius,sag]=tiers[i]
-  const alpha=(1-f)*ease((intro-1.65-(2-i)*.53)/.67)*(1-.33*opening)
-  if(alpha<.002)continue
-  function mount(a){
-   const z=sin(a),r=radius*(1+.052*z),x=r*cos(a)
-   const y=height+(sag+11*view)*z+7*cos(a)+3.5*sin(2*(a-turn)+i)+1.5*cos(5*(a-turn))
-   return [x,y]
-  }
-  const shade=c.createLinearGradient(-radius,0,radius,0)
-  shade.addColorStop(0,'#efe4ae00')
-  shade.addColorStop(.075,'#f5ce81cc')
-  shade.addColorStop(.48,'#ffedba')
-  shade.addColorStop(.94,'#f6c672c7')
-  shade.addColorStop(1,'#e4b96800')
-  c.beginPath()
-  for(let k=0;k<=80;k++)c.lineTo(...mount(k*PI/80))
-  c.globalAlpha=.51*alpha;c.strokeStyle='#502000';c.lineWidth=2.45;c.stroke()
-  c.globalAlpha=alpha;c.strokeStyle=shade;c.lineWidth=1.38;c.stroke()
-  // Swivels travel with the tree, but gravity keeps the drops vertical.
-  for(let k=0;k<16;k++){
-   const a=turn+2.76+PI/2+(k-4)*PI/8+.045*(i-1)
-   const z=sin(a),vis=ease((z-.11)/.41)
-   if(vis<.005)continue
-   const [x,y]=mount(a),isFlake=k%2===0
-   const len=(isFlake?25+2.6*i:11)+2*sin(7*k)
-   const shake=.038*sin(t*1.35+k)+wind*(.22+.09*sin(flutter+k))
-   const px=x+sin(shake)*len,py=y+cos(shake)*len
-   const light=.5+.5*sin(1.6*t+2.37*k+3*i)
-   c.globalAlpha=alpha*vis
-   c.beginPath();c.moveTo(x,y);c.lineTo(px,py)
-   c.strokeStyle='#f8db94';c.lineWidth=.98;c.stroke()
-   dot(c,ember,x,y,4.2)
-   if(isFlake){
-    c.save();c.translate(px,py);c.rotate(.37*k-shake*.8+.08*sin(t+k))
-    c.shadowColor='#03101c';c.shadowBlur=3
-    dot(c,decorations[1],0,0,11.8+2.2*i);c.restore()
-   }
-   c.save();c.globalCompositeOperation='lighter'
-   dot(c,isFlake?white:gold,px,py,(isFlake?3.5:5)+5*light**7)
-   c.restore()
-  }
-  for(let k=0;k<2;k++){
-   const a=turn+2.76+PI/2+(i===1?-1:1)*[1.048,.91,1][i]+k*PI
-   const z=sin(a)
-   if(z<=.12)continue
-   c.save();c.globalAlpha=alpha*ease((z-.12)/.35)
-   c.translate(...mount(a));c.rotate(-.19*cos(a)+.07*wind)
-   const s=.59+.085*i;c.scale(s,s);drawKnot(t);c.restore()
-  }
- }
- c.restore()
-}
-function drawKnot(t){
- c.save()
- c.scale(.385,.385)
- c.lineJoin='round'
- for(const side of [-1,1]){
-  c.save();c.scale(side,1)
-  const fold=c.createLinearGradient(0,-33,6,22)
-  ;['#4f0922','#b91440','#eb7986','#92112e','#590a23'].forEach((cold,i)=>fold.addColorStop(i*.25,cold))
-  c.save();c.rotate(.13*side*wind+.07*opening*sin(flutter+side))
-  c.fillStyle=fold;c.fill(new Path2D('M3 1 C13 11 17 27 39 36 L26 39 L25 52 Q6 39 2 6Z'))
-  c.restore()
-  c.fillStyle=fold;c.fill(new Path2D('M5 -5 C23 -29 57 -44 58 -21 Q64 22 39 14 Q25 8 4 6Z'))
-  c.fillStyle='#670f2e';c.fill(new Path2D('M9 2 Q42 -11 52 5 Q44 13 9 2'))
-  c.strokeStyle='#ffdbbb';c.lineWidth=1.2
-  c.stroke(new Path2D('M10 -6 Q37 -33 51 -27'))
-  c.restore()
- }
- dot(c,bowDust,0,5,69)
- c.fillStyle='#9f2246';c.fill(new Path2D('M-10 -11 Q0 -15 10 -10 L9 10 Q0 14 -9 10Z'))
- c.fillStyle='#ffdfa4';c.beginPath();c.arc(0,0,6,0,TAU);c.fill()
- c.globalCompositeOperation='lighter';dot(c,gold,0,0,12+5*sin(2*t))
- c.restore()
-}
-function dust(tile,n){
- const b=buffer(144),g=b.getContext('2d'),ctx=tile.getContext('2d'),pix=ctx.getImageData(0,0,tile.width,tile.height).data
- for(let j=0;j<n;j++){
-  let x,y,p,tries=0
-  do{if(++tries>500)return tile;x=Math.floor(rand()*tile.width);y=Math.floor(rand()*tile.height);p=4*(y*tile.width+x)}while(pix[p+3]<145||pix[p]<65)
-  g.fillStyle='rgb('+pix[p]+','+pix[p+1]+','+pix[p+2]+')'
-  g.fillRect(x*144/tile.width,y*144/tile.height,2.6,2.6)
- }
- return b
-}
-const bowDust=dust(decorations[0],1100)
-for(const o of ornaments)o.dust=dust(o.img,1500)
 function paint(list,t,turn,f,mode){
  const ax=W/U,ay=H/U,sn=sin(turn),co=cos(turn)
  for(let i=0,n=list.length;i<n;i++){
 
   if(!mode&&i%4!==0)continue
-  const p=list[i],strand=p.trail!==undefined
+  const p=list[i]
   const height=unit((224-p.y)/477)
   const age=intro-.04-1.74*height-.30*p.lag/.18
-  const rise=reduced||mode===2?1:ease(age/(.85+.64*height))
+  const rise=reduced?1:ease(age/(.85+.64*height))
   const b=f>0?ease((f-p.lag)/.82):0
-  const si=strand?(p.arm*stride+Math.round(p.trail*170))*4:0
-  const appear=mode===2?ease((intro-2.89-(i*7%9)*.145)/.5):ease(age/.29)*(.18+.82*rise)
+  const appear=ease(age/.29)*(.18+.82*rise)
   if(appear<=0)continue
-  const a=p.a+turn+spiral(height,rise),depth=sin(a)
-  const radius=rise>=1?p.r:(16+36*abs(p.sx))*(1-rise)+p.r*rise+sin(PI*rise)*(33+18*p.sz)
-  const z=depth*radius,k=980/(980-z)
-  let x=cos(a)*radius*k,y=(232+p.sy*10)*(1-rise)+p.y*rise+z*tilt
-  const gust=strand?ease(opening/.42):0
-  if(gust>0){
-   const blur=paths[si+2]*(.05+pow(p.lag/.18,2)*1.18)
-   x+=gust*(paths[si]+p.sx*blur-x)
-   y+=gust*(paths[si+1]+p.sy*blur-y)
+  let a=p.a+turn+spiral(height,rise),flight=0,up=0
+  let radius=rise>=1?p.r:(16+36*abs(p.sx))*(1-rise)+p.r*rise+sin(PI*rise)*(33+18*p.sz)
+  if(p.flow!==undefined&&energy>0){
+   flight=ease((energy-p.flow*.36)/(.79-.15*p.flow))
+   const arc=flight*(1-flight),flutter=sin(p.phase+t*.72)
+   const outward=(1-.38*height)*(84+80*p.sz+28*p.sx)
+   const margin=Math.max(18,ax*.47-radius)
+   radius+=flight*Math.max(14,Math.min(outward,margin*(.8+.28*p.sy)))
+   a-=wind*(flight*(.19+.18*p.sy)+arc*.58)
+   a+=flight*(.22*p.sx+.09*flutter)
+   up=flight*(27+58*p.sy+11*flutter)+arc*(36+28*p.sz)
   }
+  const depth=sin(a),z=depth*radius,k=980/(980-z)
+  let x=cos(a)*radius*k,y=(232+p.sy*10)*(1-rise)+p.y*rise+z*tilt-up
   let front=0
   if(b>0){
    front=p.sz*co+p.sx*sn
@@ -984,7 +750,7 @@ function paint(list,t,turn,f,mode){
    x+=(ax*dx*mag*.66+10*cos(p.phase+t*.4)/U-x)*b+dx*ax*kick
    y+=(ay*(.5-y0/H+dy*mag*.66)+10*sin(p.phase+t*.5)/U-y)*b+dy*ay*kick
   }
-  if(wish&&mode!==2){
+  if(wish){
    const w=ease((wish-p.lag*.8)/.84),h=p.phase+TAU*p.sz*.28
    const sz=Math.min(ax*.38,ay*.32),scale=.94+.09*p.sz
    x+=(sz*(pow(sin(h),3)*scale+p.sx*.045)-x)*w
@@ -992,25 +758,18 @@ function paint(list,t,turn,f,mode){
   }
   if(abs(x)>ax*.52||abs(y)>ay*.72)continue
   let flash=sin(p.phase+t*p.speed)
-  const glow=mode===1?Math.pow(Math.max(0,flash),22):mode===2?1:.71+.29*flash
+  const glow=mode===1?Math.pow(Math.max(0,flash),15):.71+.29*flash
   if(glow<.03)continue
   let alpha=glow*p.opacity*(.64+.35*depth)
-  if(mode===2)alpha=ease((depth+.21)/.58)
-  if(strand)alpha*=.11*(1-gust)+gust*paths[si+3]*(.41+.59*unit(opening))
-  c.globalAlpha=unit(appear*(alpha*(1-b)+glow*p.opacity*b*(.6+.27*front))*(mode===0?(strand ? .89 : .89-.27*view):1)*(mode===2?(1-f)*(1-wish):1-.36*wish)*(1+.52*(1-ease(abs(p.y-sweep)/52))))
-  let r=p.size*k*(mode===0?1.64:1)*(mode===1?glow+.15:mode===0?1+.26*view:1)
-  if(mode===2){
-   if(c.globalAlpha<.02)continue
-   c.save();c.translate(x,y);c.rotate(p.tilt+.10*flash);if(p.jewel)c.scale(.89+.11*cos(a*3+t),1)
-   dot(c,p.dust,0,0,Math.max(9.5,r)*(.73+.27*appear+.065*sin(PI*appear)))
-   if(p.jewel&&flash>.88){c.globalCompositeOperation='lighter';dot(c,gold,-3,-4,2+11*ease((flash-.88)/.12))}
-   c.restore()
-  }else if(mode===1){
+  if(flight>0)alpha*=1+.36*flight+.4*landing*(1-ease(flight/.12))*ease(flight/.02)
+  c.globalAlpha=unit(appear*(alpha*(1-b)+glow*p.opacity*b*(.6+.27*front))*(mode===0?.89-.27*view:1)*(1-.36*wish)*(1+.52*(1-ease(abs(p.y-sweep)/52))))
+  const r=p.size*k*(mode===0?1.64*(1+.26*view):glow+.15)*(1+.14*flight)
+  if(mode===1){
    dot(c,wish>.6&&i%2?rose:p.img,x,y,r)
-   if(glow>.69){c.fillStyle='#fffdf2';c.beginPath();c.moveTo(x,y-2.7);c.lineTo(x+1.9,y);c.lineTo(x,y+2.7);c.lineTo(x-1.9,y);c.fill()}
+   if(glow>.48){c.globalAlpha*=ease((glow-.48)/.52);c.fillStyle='#fffdf2';c.beginPath();c.moveTo(x,y-2.7);c.lineTo(x+1.9,y);c.lineTo(x,y+2.7);c.lineTo(x-1.9,y);c.fill()}
   }else if(mode===0&&r<4.2){
    const side=Math.max(.72/(U*dpr),r*.57)
-   c.fillStyle=(strand&&p.arm===1||p.lag<.01||wish>.55&&p.phase<2)?'#ff95b1':p.phase<2.8?'#dbe5fa':'#ffde98'
+   c.fillStyle=(p.lag<.009||wish>.55&&p.phase<2)?'#ff95b1':p.phase<2.8?'#dbe5fa':'#ffde98'
    c.fillRect(x-side/2,y-side/2,side,side)
   }else dot(c,p.img,x,y,r)
  }
@@ -1025,8 +784,8 @@ function place(t,ang,f){
   const e=slots[i]
   const a=ang+2.76+PI/2+mountAngles[i]
   const r=15+19.4*i,z=sin(a)
-  const arrive=ease((intro-2.82-i*.245)/.52)
-  const settle=reduced?0:9*(1-arrive)-1.6*sin(PI*arrive)
+  const arrive=ease((intro-2.69-i*.262)/.69)
+  const settle=reduced?0:9*(1-arrive)-1.1*sin(PI*arrive)
   let x=r*cos(a)*U,y=(-136+54*i+.7*z-settle)*U
   const orbit=ang*.45+TAU*i/count
   const depth=sin(orbit*2+.35)
@@ -1077,7 +836,7 @@ function spiral(h, lift) {
   const turn = 3.9 + 3*h
   return turn * (1 - lift)
 }
-let ready=false
+let ready=false,rewind=-1
 const duration=6,uiAt=5.23
 function reveal(t){
  if(!ready&&t>=uiAt){
@@ -1085,9 +844,21 @@ function reveal(t){
  }
 }
 function replay(){
+ if(rewind>=0)return
+ if(!reduced&&ready){
+  rewind=0
+  ready=false
+  cancelScroll();drag=null
+  return
+ }
+ restart()
+}
+function restart(){
+ rewind=-1
  cancelScroll()
  ready=false;scene.classList.add('starting');scene.classList.remove('spread','idle')
- goal=spread=travel=target=view=wish=opening=throwTarget=wind=windSpeed=flutter=pull=velocity=0
+ goal=spread=travel=target=view=wish=energy=heading=drive=releaseLevel=wind=landing=velocity=turnLeft=0
+ windAge=9
  lastStar=-1000;wishTime=-1;drag=null
  clock=intro=last=0;angle=-2.76
  $('#scatter span').textContent='散开星光'
@@ -1104,19 +875,24 @@ function frame(ms){
   samples++;elapsed+=dt
   if(samples===85&&elapsed>2.94){perfScale=.8;resize()}
  }
- if(intro<duration)intro=Math.min(duration,intro+dt)
- reveal(intro)
+ if(rewind>=0){
+  rewind+=dt
+  if(rewind>=.92)restart()
+  scene.style.opacity=rewind<0?1:1-ease(rewind/.92)
+ }
+ if(intro<duration)intro=reduced?duration:Math.min(duration,intro+dt*.71)
+ if(rewind<0)reveal(intro)
  if(dustCount<22000)prepareDust()
  const delta=target-travel
- travel+=Math.sign(delta)*Math.min(abs(delta),dt*(drag?.vertical?1.32:.53))
+ travel+=Math.sign(delta)*Math.min(abs(delta),reduced?1:dt*(drag?.vertical ? .55 : .345))
  view=ease(travel)
  const far=view
  if(wishTime>=0){
-  wishTime+=seconds
-  wish=ease(wishTime/1.45)*(1-ease((wishTime-3.45)/1.55))
-  if(wishTime>=5){wishTime=-1;wish=0;wake()}
+  wishTime+=dt
+  wish=ease(wishTime/2.25)*(1-ease((wishTime-4.25)/2.5))
+  if(wishTime>=6.75){wishTime=-1;wish=0;wake()}
  }
- $('#starWords').style.opacity=ease((wishTime-.98)/.47)*(1-ease((wishTime-3.45)/.5))
+ $('#starWords').style.opacity=ease((wishTime-1.35)/.90)*(1-ease((wishTime-4.25)/.95))
  $('.words').style.opacity=(1-ease(spread*1.95))*ease((intro-3.56)/1.05)*(1-wish)*(1-ease(view*1.67))
  const dusk=ease(intro/1.85)
  veil.style.opacity=silkSky.style.opacity=(1-.85*far)*.72*dusk
@@ -1129,16 +905,21 @@ function frame(ms){
  tilt=.146+far*.185
  U=baseScale()*zoom
  advanceWind(dt)
- if(auto)clock+=dt
- if(active&&!drag&&wishTime<0){
-  if(auto&&intro>=5.14&&!(matchMedia('(hover: hover)').matches&&$('#frames').matches(':hover')))angle+=dt*.135
-  angle+=velocity*dt;velocity*=Math.exp(-4*dt)
+ if(auto)clock+=dt*.57
+ if(active&&turnLeft&&wishTime<0){
+  const follow=abs(turnLeft)*(1-Math.exp(-dt*(drag?8.1:3.85)))
+  const step=reduced?turnLeft:Math.sign(turnLeft)*Math.min(follow,dt*2.6)
+  angle+=step;turnLeft-=step
+  if(abs(turnLeft)<.0001)turnLeft=0
  }
- spread+=Math.sign(goal-spread)*Math.min(abs(goal-spread),reduced?1:dt*.81)
+ if(active&&!drag&&wishTime<0){
+  if(auto&&intro>=5.14&&!(matchMedia('(hover: hover)').matches&&$('#frames').matches(':hover')))angle+=dt*.066*ease((intro-5.14)/.82)
+  angle+=velocity*dt;velocity*=Math.exp(-2.3*dt)
+ }
+ spread+=Math.sign(goal-spread)*Math.min(abs(goal-spread),reduced?1:dt*.325)
  const f=ease(spread),t=clock
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.clearRect(0,0,canvas.width,canvas.height)
  c.setTransform(dpr,0,0,dpr,0,0);c.globalCompositeOperation='lighter'
- if(opening>.001)shapeTrails(angle)
  place(t,angle,f)
  snow(t);meteor(t)
  c.globalAlpha=1;c.translate(x0,y0);c.scale(U,U)
@@ -1146,14 +927,12 @@ function frame(ms){
  under.setTransform(dpr*U,0,0,dpr*U,x0*dpr,y0*dpr);under.globalCompositeOperation='lighter'
  ground(t,1-(1-f)*(1-wish)*ease(intro/1.22),under)
  if(drawGPU)drawGPU(t,f);else paint(particles,t,angle,f,0)
- crystalChain(t,angle,1-(1-f)*(1-wish))
- if(!drawGPU){c.globalCompositeOperation='source-over';paint(ornaments,t,angle,f,2)}
  c.globalCompositeOperation='lighter'
  if(drawGPU&&spread<1&&wish<1){
   c.save();c.globalAlpha=.15*(1-f)*(1-wish)*ease((intro-4.12)/.53)
   dot(c,gold,0,-244,15);c.restore()
  }
- guides(intro);paint(glimmers,t,angle,f,1);star(t,1-(1-f)*(1-wish)*ease((intro-4.59)/.53));nova()
+ guides(intro);paint(glimmers,t,angle,f,1);star(t,1-(1-f)*(1-wish)*ease((intro-4.59)/.74));nova()
  c.setTransform(dpr,0,0,dpr,0,0);constellation(t,f)
 
  requestAnimationFrame(frame)
@@ -1236,7 +1015,7 @@ scene.onpointerdown=e=>{
 scene.onpointermove=e=>{
  if(!drag||!e.isPrimary)return
  if(wishTime>=0)return
- const dx=e.clientX-drag.x,da=-dx*4.7/Math.max(W,440)
+ const dx=e.clientX-drag.x,da=-dx*3.12/Math.max(W,440)
  const dy=e.clientY-drag.y,dxTotal=e.clientX-drag.start
  if(!drag.moved){
   if(Math.max(abs(dy),abs(dxTotal))<7)return
@@ -1247,9 +1026,9 @@ scene.onpointermove=e=>{
   setTravel(drag.origin+Math.sign(dy)*Math.max(0,abs(dy)-9)/Math.max(185,H*.49))
   return
  }
- velocity=Math.max(-3,Math.min(3,da*1000/Math.max(12,e.timeStamp-drag.ms)))
+ velocity=reduced?0:velocity*.58+.42*Math.max(-1.15,Math.min(1.15,da*820/Math.max(12,e.timeStamp-drag.ms)))
  if(drag.moved)swing(da)
- angle+=da;drag.x=e.clientX;drag.ms=e.timeStamp
+ turnLeft=Math.max(-.82,Math.min(.82,turnLeft+da));drag.x=e.clientX;drag.ms=e.timeStamp
 }
 scene.onpointerup=e=>{
  if(!drag||!e.isPrimary)return
@@ -1273,16 +1052,30 @@ function notice(msg){
 const messages=['故事从这一页开始。','喜欢你笑起来的样子。','平凡的日子也在发光。','这一刻，想多留一会儿。','和你一起，连冬天都暖了。','想和你看下一场雪。','以后的圣诞节，也要一起过。']
 const viewer=$('#viewer'),large=$('#large')
 let loading=$('#loading')
+let closing=false
 const closePhoto=()=>{
- const finish=()=>{if(viewer.close)viewer.close();else viewer.removeAttribute('open')}
+ if(closing)return
+ const finish=()=>{
+  if(viewer.close)viewer.close();else viewer.removeAttribute('open')
+  viewer.classList.remove('closing');closing=false
+ }
  if(!viewer.open||reduced||!viewer.animate||!slots[selected])return finish()
+ closing=true
+ viewer.classList.add('closing')
  const b=slots[selected].getBoundingClientRect()
- const out=viewer.animate([{transform:'none',opacity:1},{transform:'translate('+(b.x+b.width/2-W/2)+'px,'+(b.y+b.height/2-H/2)+'px) scale(.12)',opacity:0}],{duration:220,easing:'ease-in'})
- out.onfinish=finish
+ const out=viewer.animate([{transform:'none',opacity:1},{transform:'translate('+(b.x+b.width/2-W/2)+'px,'+(b.y+b.height/2-H/2)+'px) scale(.12)',opacity:0}],{duration:620,easing:'cubic-bezier(.4,0,.34,1)'})
+ out.oncancel=out.onfinish=finish
 }
+viewer.addEventListener('cancel',e=>{e.preventDefault();closePhoto()})
 viewer.querySelector('.close').onclick=closePhoto
 viewer.onclick=e=>{if(e.target===viewer)closePhoto()}
 function show(i){
+ if(closing)return
+ if(viewer.open&&!reduced&&large.animate){
+  for(const item of [large,$('#memory')]){
+   item.animate([{opacity:.12},{opacity:1}],{duration:660,easing:'ease-in-out'})
+  }
+ }
  selected=(i+images.length)%images.length
  const current=selected
  const card=slots[selected]
@@ -1322,7 +1115,7 @@ window.onkeydown=e=>{
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
   const dir=e.key==='ArrowRight'?1:-1
   if(viewer.hasAttribute('open'))show(selected+dir)
-  else {angle+=dir*.33;swing(.33)}
+  else {turnLeft=Math.max(-.82,Math.min(.82,turnLeft+dir*.27));swing(dir*.27)}
  }
 }
 function mountPictures(){
