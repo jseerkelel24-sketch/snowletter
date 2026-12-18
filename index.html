@@ -175,9 +175,9 @@ main.starting .words,main.starting canvas,.photo{opacity:0}
 
 .tip{font-size:clamp(15px,1.14vw,19px);max-width:34vw;line-height:1.7;letter-spacing:.04em}
 .tip svg{flex:none}
-#universe{position:absolute;z-index:44;pointer-events:none;text-align:center;opacity:0;top:77%;left:50%;width:max-content;max-width:96%;transform:translate(-50%,-50%);color:#fff5d7;font:italic clamp(18px,2.1vw,32px)/1.55 Georgia,"Times New Roman",serif;letter-spacing:.024em;text-shadow:0 2px 3px #030714,0 0 12px #030714;isolation:isolate}
-#universe:before{position:absolute;content:"";inset:-90% -22%;background:radial-gradient(ellipse,#020716fa 6%,#030817de 43%,#04081900 72%);z-index:-1}
-#universe:after{display:block;content:"";height:1px;background:linear-gradient(90deg,transparent,#edc888,transparent);width:44%;margin:.45em auto 0}
+
+
+
 @media(max-aspect-ratio:1/1){
  #source{left:5.5%;top:7%;font-size:clamp(10px,2.45vw,13px);line-height:1.54}
  #source span{margin-bottom:.38em}
@@ -186,7 +186,7 @@ main.starting .words,main.starting canvas,.photo{opacity:0}
  .words{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 87px);width:min(43vw,17vh)}
  .words p{margin-top:6px;font-size:clamp(16px,4.5vw,21px)}
  
- #universe{top:70%;font-size:clamp(17px,4.9vw,25px);letter-spacing:.01em}
+ 
 }
 @media(max-aspect-ratio:1/1) and (max-height:760px){
  .words h1{display:block;width:13vh;margin:auto}
@@ -223,8 +223,8 @@ main.starting .words,main.starting canvas,.photo{opacity:0}
 @media(min-aspect-ratio:1001/1000) and (max-width:850px){.tip{max-width:31%;font-size:13px}.words{bottom:6%;width:22%}.words p{font-size:15px}.tip svg{display:none}}
 @media(max-aspect-ratio:1/1) and (max-width:365px){.tip{font-size:12px;letter-spacing:0}}
 @media(min-aspect-ratio:1001/1000) and (max-width:1270px){.tip{max-width:32vw;text-wrap:balance}}
-@media(min-aspect-ratio:1001/1000) and (max-height:480px){#universe{top:76%;font-size:17px}.tip{left:2%;bottom:5%;font-size:12px;width:26vw}}
-@media(max-aspect-ratio:1/1) and (max-height:610px){#universe{top:67%}}
+@media(min-aspect-ratio:1001/1000) and (max-height:480px){.tip{left:2%;bottom:5%;font-size:12px;width:26vw}}
+@media(max-aspect-ratio:1/1) and (max-height:610px){}
 #starWords{font-size:clamp(13px,min(3.9vw,3.3vh),32px);white-space:nowrap;letter-spacing:.055em;top:50%}
 #starWords strong,#starWords span{display:block}
 #starWords strong{font-size:1.19em;font-weight:400;letter-spacing:.15em}
@@ -258,7 +258,6 @@ main.starting .words,main.starting canvas,.photo{opacity:0}
    </nav>
  </header>
  <div id="starWords"><strong>送你一颗树</strong><span>愿每一年的冬天，都有你。</span></div>
- <div id="universe">In every universe, I choose you.</div>
  <section class="words">
    <h1><img src="wishes.svg" alt="Merry Christmas"></h1>
    <p><i></i><span id="greeting">圣诞快乐</span><i></i></p>
@@ -477,7 +476,8 @@ function meteor(t){
  g.addColorStop(0,'#90ceff00');g.addColorStop(1,'#fffbe6')
  c.fillStyle=g;c.fillRect(-length,-.6,length,1.2);dot(c,white,0,0,8);c.restore()
 }
-sky.id='sky';canvas.before(sky,silkSky,veil,layer)
+const surface=buffer(1),under=surface.getContext('2d')
+sky.id='sky';canvas.before(sky,silkSky,veil,surface,layer)
 const TOTAL=300000
 function ribbonRadius(q){return 4+174*q-12*q*q}
 function ribbonHeight(q){return -253+426*q+4*sin(17*q)+3*sin(38*q)}
@@ -615,7 +615,7 @@ function batch(){
   pos.y-=sin(3.14159*wish)*sz*(.6+.3*drift.x);
  }
  gl_Position=vec4((pos/screen.xy*2.-1.)*vec2(1.,-1.),0.,1.);
- float d=geom.w*k*u*cam.w*(1.+.4*far);
+ float d=geom.w*k*u*cam.w*(1.+.17*far);
  float size=d*1.94*mix(1.,1.66+.57*depth,b)*(1.-.4*wish);
  gl_PointSize=max(1.25,size);
  power=mix(power,.29+.14*depth,b);
@@ -664,7 +664,7 @@ function resize(){
  canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);portrait=W<=H
  U=baseScale()
  x0=W/2;y0=H*(portrait?(H<750?.374:.401):.484)
- for(const l of [sky,layer]){l.width=canvas.width;l.height=canvas.height}
+ for(const l of [sky,surface,layer]){l.width=canvas.width;l.height=canvas.height}
  const g=sky.getContext('2d')
  const previousSeed=seed;seed=817876
  g.scale(dpr,dpr);const bg=g.createLinearGradient(0,0,0,H)
@@ -734,9 +734,9 @@ function prepareDust(){
   }
  dustCount=end
 }
-function galaxy(t,f){
+function galaxy(t,f,c){
  if(!view||!disk)return
- c.save();c.globalAlpha=view*(1-f);c.translate(0,240);c.scale(1,.52)
+ c.save();c.globalAlpha=view*(1-f);c.translate(0,240);c.scale(portrait?.72:.73,.325)
  c.rotate(t*.046+angle*.21)
  c.drawImage(disk,-1190,-1190,2380,2380);c.restore()
 }
@@ -748,12 +748,13 @@ const snowfield=buffer(1320,276)
   dot(g,p.phase<3?halo:ember,p.r*cos(p.a),p.r*sin(p.a)*.125+p.y,p.size)
  }
 }
-function ground(t,f){
- galaxy(t,f)
+function ground(t,f,c){
+ galaxy(t,f,c)
  const weight=(1-view)*(1-f)
  if(weight<.002)return
  const grown=ease((intro-.28)/1.16)
  c.save()
+ c.translate(0,256);c.scale(1,.66);c.translate(0,-241)
  c.globalAlpha=weight
  c.globalCompositeOperation='source-over'
  corona(c,0,241,234,['#000105ef','#030613e5','#02050b88','#03081500'],1.09,.16)
@@ -950,10 +951,9 @@ function place(t,ang,f){
 }
 let heartAge=0
 function constellation(t,f){
- if(!view){$('#universe').style.opacity=0;return}
+ if(!view)return
  const h=ease((heartAge-.8)/1.52)*(1-ease((heartAge-4.32)/1.7))
- $('#universe').style.opacity=ease((view-.54)/.39)*(1-f)
- const size=Math.min(W*.33,H*.27)
+ const size=Math.min(W*.39,H*.309)
  const path=a=>[size*pow(sin(a),3),-size*(13*cos(a)-5*cos(2*a)-2*cos(3*a)-cos(4*a))/16]
  c.save();c.translate(x0,y0);c.globalCompositeOperation='lighter'
  if(h>.01){
@@ -1003,7 +1003,6 @@ function replay(){
  lastStar=-1000;wishTime=-1;drag=null
  clock=intro=last=0;angle=-2.76
  $('#scatter span').textContent='散开星光'
- $('#universe').style.opacity=0
  updateHint()
 }
 
@@ -1037,11 +1036,11 @@ function frame(ms){
  veil.style.opacity=silkSky.style.opacity=(1-.85*far)*.72*dusk
  sky.style.opacity=dusk*(.84-.55*far-.44*ease(spread)*(1-far))
  canvas.style.opacity=ease(intro/.34)
- layer.style.opacity=ease(intro/.34)
+ surface.style.opacity=layer.style.opacity=ease(intro/.34)
  const phase=intro<duration?intro-3.12:(clock%16)-.76
  sweep=phase>=0&&phase<=1.8?280-325*phase:800
- zoom=1-far*(portrait?.64:.56)
- tilt=.146+far*.29
+ zoom=1-far*(portrait?.44:.39)
+ tilt=.146+far*.185
  U=baseScale()*zoom
  // A short outward sweep and a slower return, independent of the spin.
  ribbonReach=portrait?91:126
@@ -1059,7 +1058,10 @@ function frame(ms){
  place(t,angle,f)
  snow(t);meteor(t)
  c.globalAlpha=1;c.translate(x0,y0);c.scale(U,U)
- ground(t,1-(1-f)*(1-wish)*ease(intro/1.22));if(drawGPU)drawGPU(t,f);else paint(particles,t,angle,f,0);trails(t,angle,1-(1-f)*(1-wish))
+ under.setTransform(1,0,0,1,0,0);under.clearRect(0,0,surface.width,surface.height)
+ under.setTransform(dpr*U,0,0,dpr*U,x0*dpr,y0*dpr);under.globalCompositeOperation='lighter'
+ ground(t,1-(1-f)*(1-wish)*ease(intro/1.22),under)
+ if(drawGPU)drawGPU(t,f);else paint(particles,t,angle,f,0);trails(t,angle,1-(1-f)*(1-wish))
  if(!drawGPU){c.globalCompositeOperation='source-over';paint(ornaments,t,angle,f,2)}
  c.globalCompositeOperation='lighter'
  if(drawGPU&&spread<1&&wish<1){
