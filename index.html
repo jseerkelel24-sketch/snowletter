@@ -359,7 +359,7 @@ const mobile=matchMedia("(max-width: 768px), (pointer: coarse)").matches
 let wish=0,wishTime=-1,lastStar=-1000,sweep=600
 let intro=0,view=0,travel=0,target=0,zoom=1,tilt=.146
 let W,H,x0,y0,U,dpr,angle=-2.76,velocity=0,drag=null,auto=!reduced,spread=0,goal=0,last=0,clock=0,portrait=false
-const particles=[],glimmers=[],floor=[],flakes=[],ornaments=[]
+const particles=[],glimmers=[],flakes=[],ornaments=[]
 function cutStone(long){
  const b=buffer(128),g=b.getContext('2d')
  g.translate(64,64);g.scale(long?.72:1,1)
@@ -407,22 +407,18 @@ function plant(){
  // A golden-angle spiral keeps neighbouring ornaments separated as the tree turns.
  for(let j=0;j<9;j++){
   const u=Math.sqrt((j+1)/10)
-  const kind=[4,0,2,1,3,5,0,2,3][j]
+  const kind=[4,5,2,1,3,5,4,2,3][j]
   const p=particle(-243+465*u,9+182*u,2.39996323*j+.36,
-   (kind>=4?13:kind===2?19:15)*(.85+.2*u),decorations[kind],1)
+   (kind>=4?13:kind===2?15:12)*(.85+.2*u),decorations[kind],1)
   p.jewel=kind>=4;p.tilt=(p.jewel?.06:.18)*sin(j*11.3)
   ornaments.push(p)
  }
  for(let i=0;i<5900;i++){
-  let f=rand(),a=ribbonAngle(f),fl=rand()**3,j=range(-1,1)*fl
-  let p=particle(ribbonHeight(f)+j*(4+6*f),ribbonRadius(f)+j*4,a+range(-.045,.045),range(1.1,4.2),pick(light),.89-.41*fl)
-  p.ribbon=f;p.bias=j*.5
+  const q=rand(),arm=i%3
+  const p=particle(-188+395*q,25+150*q,rand()*TAU,range(1.3,3.8),arm===1?rose:ember,range(.3,.9))
+  p.trail=q;p.arm=arm
   particles.push(p)
-  if(i%45===0)glimmers.push({...p,img:i%135===0?rose:i%90?white:gold,size:range(5,15)})
- }
- for(let j=0;j<2740;j++){
-  const r=32+rand()**.8*280
-  floor.push({r,a:rand()*TAU,y:range(-10,10),size:range(.5,3.3),phase:rand()*TAU})
+  if(i%43===0)glimmers.push({...p,img:arm===1?rose:gold,size:range(5,12)})
  }
  for(let j=0;j<820;j++)flakes.push([rand(),rand(),rand(),rand()*TAU])
 }
@@ -479,51 +475,44 @@ function meteor(t){
 const surface=buffer(1),under=surface.getContext('2d')
 sky.id='sky';canvas.before(sky,silkSky,veil,surface,layer)
 const TOTAL=300000
-// A single projected strip drives the fabric, the 30,000 lights and the knot.
-const steps=512, strip=new Float32Array((steps+1)*4)
-let opening=0,wind=0,pull=0,flutter=0,windSpeed=0,liftSpeed=0,throwTarget=0
+// Three independent, open trails. One sample table feeds WebGL and Canvas.
+const stride=171, paths=new Float32Array(stride*3*4)
+let opening=0,wind=0,pull=0,flutter=0,windSpeed=0,throwTarget=0
 function swing(delta){
- if(reduced||spread>.85)return
- pull=Math.max(-1,Math.min(1,pull+delta*3.6))
- throwTarget=unit(throwTarget+abs(delta)*3.45)
+ if(reduced||spread>.65||wishTime>=0)return
+ pull=Math.max(-1,Math.min(1,pull+delta*3.8))
+ throwTarget=unit(throwTarget+abs(delta)*4.9)
 }
-function advanceSilk(dt){
- // Integrate in short steps so a slow frame can't overshoot the tether.
- for(let left=dt;left>0;left-=1/100){
-  const h=Math.min(.01,left)
-  windSpeed+=h*(118*(pull-wind)-14*windSpeed)
-  liftSpeed+=h*(94*(throwTarget-opening)-13*liftSpeed)
-  wind+=h*windSpeed;opening+=h*liftSpeed
-  pull*=Math.exp(-4.5*h);throwTarget*=Math.exp(-3.45*h)
-  flutter+=h*(3.7+2.2*unit(opening))
+function advanceWind(dt){
+ // Fast takeoff, then let the outer sparks linger after the finger stops.
+ opening+=(throwTarget-opening)*(1-Math.exp(-(throwTarget>opening?15:2.55)*dt))
+ throwTarget*=Math.exp(-4.4*dt)
+ for(let left=dt;left>0;left-=.012){
+  const h=Math.min(.012,left)
+  windSpeed+=h*(110*(pull-wind)-15*windSpeed)
+  wind+=h*windSpeed
+  pull*=Math.exp(-4.3*h)
  }
+ flutter+=dt*opening*2
+ if(opening<.0005&&throwTarget<.0005)opening=0
 }
-function ribbonHeight(q){return -252+412*q+6*sin(15*q)+4*sin(29*q)}
-function ribbonRadius(q){return 4+153*q}
-function ribbonAngle(q){return 3.45+3.78*TAU*(1-q)}
-function shapeSilk(t,turn){
- const energy=unit(opening),phase=flutter,draw=ease((intro-1.08)/2.66)
- for(let i=0;i<=steps;i++){
-  const q=i/steps,j=4*i
-  const loose=ease(q*3.15)*ease((1-q)*9)
-  const ripple=sin(22*q-phase)+.37*sin(39*q-1.45*phase)
-  const swing=loose*wind*(.42+.17*cos(15*q-phase))
-  const a=ribbonAngle(q)+turn-swing
-  const front=sin(a),side=cos(a)
-  // Fade into the branches before the tangent, including at the bottom.
-  const depth=ease((front-.015)/.55)
-  const light=energy*loose*(.46+.54*q)
-  const r=ribbonRadius(q)*(.90+.10*depth)+light*(37+10*ripple)*(.65+.35*depth)
-  const k=980/(980-r*front)
-  const x=side*r*k
-  const y=ribbonHeight(q)-(.4+.6*q)*loose*(1-depth)*(7+8*energy)+r*front*(.112+.32*tilt)+10*ease((q-.95)/.05)-5*ease((q-.875)/.08)
-       +(.8+4*q)*sin(q*31+.75*t)*loose-light*(27+18*ripple)+8*swing*cos(18*q-phase)
-  const tip=ease((1-q)/.031)
-  const visibility=ease((front-.015)/.5)*ease((draw+.94*q-.94)/.06)*ease(q/.032)
-  const fold=.85+.14*sin(q*38+.9*t)+.12*energy*sin(q*48-phase*1.3)
-  strip[j]=x;strip[j+1]=y
-  strip[j+2]=(6.2+9*q)*fold*(.14+.86*tip)*(.12+.88*depth)*visibility
-  strip[j+3]=visibility
+function shapeTrails(turn){
+ const energy=unit(opening),drift=unit(3.8*(opening-throwTarget))
+ const width=Math.min(1.12,W/(2*U*251))
+ for(let arm=0;arm<3;arm++){
+  for(let n=0;n<stride;n++){
+   const q=n/(stride-1),j=(n+stride*arm)*4
+   const phase=turn+2.76+TAU*(q+arm/3)-wind*(.49+q*.59)
+   const depth=sin(phase),wave=sin(12*q+2.1*arm+flutter)
+   const r=(72+171*q+wave*7+drift*22)*width
+   // Only the part of a rear arc outside the boughs catches light.
+   const front=ease((depth+.24)/.72)
+   const a=cos(phase)
+   paths[j]=r*a
+   paths[j+1]=-174+377*q+(44+13*q)*depth+6*wave-17*drift
+   paths[j+2]=(13+15*sin(PI*q))*(.7+.42*energy+drift*1.44)
+   paths[j+3]=ease(q*8)*ease((1-q)*7)*(.085+.915*Math.max(front,ease((abs(a)-.56)*2.75)))
+  }
  }
 }
 function buildPoints(){
@@ -544,8 +533,8 @@ function buildPoints(){
   push(y-(row===0?20*(1-q):0),r,a,range(.52,1.32)+rare*2.36,(.135+.46*q)*(.73+.27*cos(4*a+row*.71)**2)*(.43+rare*.71)*(1-.63*ease((q-.88)/.12)),edge?-1.5:-1)
  }
  for(let i=0;i<30000;i++){
-  const q=sqrt(rand()),offset=range(-1,1)
-  push(ribbonHeight(q),offset*.5,ribbonAngle(q),range(.62,1.7),.26-.15*abs(offset),q)
+  const q=rand()
+  push(-188+395*q,i%3,rand()*TAU,range(.76,2.05),range(.18,.76),q)
  }
  for(let i=0;i<15000;i++){
   const a=rand()*TAU,sector=PI/5,j=Math.floor(a/sector),u=a/sector-j
@@ -583,7 +572,7 @@ function batch(){
  layout(location=2) in vec4 drift;
  uniform vec4 screen,anim,cam,flare;
  uniform float quiet;
- uniform highp sampler2D silkPath;
+ uniform highp sampler2D windPath;
  out vec3 color;
  void main(){
  float u=cam.x,tm=anim.x,angle=anim.y,intro=anim.z,far=cam.y;
@@ -598,14 +587,20 @@ function batch(){
  float r=geom.y;
  float vis=smoothstep(0.,.29,age);
  if(quiet>0.)lift=1.;
- vec4 silk=vec4(0.);
+ vec4 trail=vec4(0.);
+ float breeze=clamp(flare.x,0.,1.);
+ float gust=0.;
  if(q>=0.){
-  float index=q*512.;
-  int n=min(511,int(index));
-  silk=mix(texelFetch(silkPath,ivec2(n,0),0),texelFetch(silkPath,ivec2(n+1,0),0),index-float(n));
-  vis=mix(silk.w,1.,max(b,flare.z));
-  lift=1.;
- }else if(lift<1.){
+  r=(18.+153.*q)*(.62+.35*drift.z);
+  if(breeze>.001){
+   float index=q*170.;
+   int n=min(169,int(index));
+   int base=int(geom.y)*171;
+   trail=mix(texelFetch(windPath,ivec2(base+n,0),0),texelFetch(windPath,ivec2(base+n+1,0),0),index-float(n));
+   gust=smoothstep(.0,.42,breeze);
+  }
+ }
+ if(lift<1.){
   a+=(1.-lift)*(3.9+3.*height);
   r=mix(16.+36.*abs(drift.x),r,lift)+sin(3.141593*lift)*(33.+18.*drift.z);
   vis*=.18+.82*lift;
@@ -613,17 +608,23 @@ function batch(){
  float z=sin(a)*r,k=980./(980.-z);
  float y=mix(232.+drift.y*10.,geom.x,lift);
  vec2 pos=vec2(cos(a)*r*k,y+z*cam.z)*u+screen.zw;
- if(q>=0.)pos=screen.zw+(silk.xy+vec2(0.,geom.y*silk.z))*u;
+ if(gust>0.){
+  float scatter=.035+pow(attr.w/.18,2.)*1.18+(1.-breeze)*.14;
+  vec2 displace=drift.xy*trail.z*scatter;
+  vec2 bias=vec2(sin(tm*1.25+geom.z),cos(tm+geom.z))*(1.-breeze)*7.;
+  pos=mix(pos,screen.zw+(trail.xy+displace+bias)*u,gust);
+  k=1.;
+ }
  vec3 hue=attr.x<2.62?vec3(.84,.9,1.):vec3(1.,.78,.42);
  float twinkle=.73+.27*sin(attr.x+tm*attr.y);
  float wave=1.-smoothstep(0.,52.,abs(geom.x-flare.w));
  float power=attr.z*(.7+.29*sin(a))*(1.+wave*.47)*(2.36-1.42*far);
  if(q == -1.5)hue=attr.w<.037?vec3(1.,.25,.47):vec3(.83,.9,1.);
  if(q>=0.){
-  float shine=1.-smoothstep(.0,.1,abs(q-(1.12-mod(tm,14.)*.33)));
-  hue=mix(vec3(1.,.8,.46),vec3(1.,.19,.38),smoothstep(-.03,.34,geom.y));
-  power*=silk.w*mix(.96,.4,smoothstep(0.,.25,abs(geom.y)))*(1.+shine*1.95)*smoothstep(.0,.025,1.-q);
-
+  float intensity=trail.w*(.27+.73*breeze)*gust;
+  hue=mix(hue,geom.y==1.?vec3(1.,.44,.60):vec3(1.,.76,.39),gust);
+  power=attr.z*(.14*(1.-gust)+intensity*(.88+.48*twinkle));
+  vis*=max(1.-gust,trail.w);
  }
  if(star){
   k=1.;vis=smoothstep(4.59,5.12,intro);
@@ -637,12 +638,12 @@ function batch(){
   bool red=attr.y>50.;
   vec2 local=vec2(attr.x,attr.y-(red?100.:0.));
   pos+=local*u*k;
-  bool bow=q == -4.||q == -9.;
+  bool jewel=q == -4.||q == -9.;
   bool cane=q == -5.||q == -10.;
   bool flake=q == -6.;
   power=attr.z*(red?1.32:.76);
   hue=red?vec3(1.,.026,.059):vec3(1.,.67,.27);
-  if(bow)hue=red?vec3(1.,.12,.31):vec3(1.,.48,.58);
+  if(jewel)hue=vec3(1.,.76,.49);
   if(cane&&!red)hue=vec3(1.,.95,.84);
   if(cane&&red)power*=1.38;
   if(flake)hue=vec3(1.,.76,.74);
@@ -696,15 +697,15 @@ function batch(){
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,pathTexture)
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST)
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST)
- gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA32F,steps+1,1)
- gl.uniform1i(gl.getUniformLocation(program,'silkPath'),0)
+ gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA32F,stride*3,1)
+ gl.uniform1i(gl.getUniformLocation(program,'windPath'),0)
  const data=buildPoints()
  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)
  for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.FLOAT,false,48,16*i)}
  const loc=['screen','anim','cam','flare','quiet'].map(x=>gl.getUniformLocation(program,x))
  gl.uniform1f(loc[4],reduced?1:0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE)
  return (t,f)=>{
-  gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,steps+1,1,gl.RGBA,gl.FLOAT,strip)
+  if(opening>.001)gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,stride*3,1,gl.RGBA,gl.FLOAT,paths)
   gl.viewport(0,0,layer.width,layer.height);gl.clear(gl.COLOR_BUFFER_BIT)
   gl.uniform4f(loc[0],W,H,x0,y0);gl.uniform4f(loc[1],t,angle,intro,f)
   gl.uniform4f(loc[2],U,view,tilt,dpr);gl.uniform4f(loc[3],opening,wind,wish,sweep)
@@ -744,7 +745,7 @@ function resize(){
   blend.addColorStop(.64,'#040a164d');blend.addColorStop(.78,'#06112459');blend.addColorStop(.85,'#1523402a');blend.addColorStop(1,'#030711')
   g.fillStyle=blend;g.fillRect(0,0,W,H)
   corona(g,x0,y0+117*U,300*U,['#04091afc','#060c1ad0','#060c1977','#04091700'],1.17,.68)
-  corona(g,x0,y0+229*U,390*U,['#748ba95e','#42567338','#213b5300'],1.63,.22)
+
  }else ridges(g)
  corona(g,x0,y0+45*U,350*U,['#40352254','#291e1221','#18121300'],1.12,1.31)
  for(let j=0;j<7;j++){
@@ -777,9 +778,9 @@ function star(t,f){
  dot(c,ember,0,0,12);dot(c,white,-1,-25,8+4*sin(t*2))
  c.restore()
 }
-// Cache the distant rings in their own plane, then project them as the view tilts.
-let disk
-let dustCount=0
+// One star field runs continuously from the tree base into the wider galaxy.
+let disk,dustCount=0
+const pointsOfLight=[]
 function prepareDust(){
  if(dustCount>=22000)return
  if(!disk){
@@ -789,51 +790,38 @@ function prepareDust(){
  const g=disk.getContext('2d')
  const end=Math.min(dustCount+1100,22000)
  for(let i=dustCount;i<end;i++){
-   const j=i%4,r=64+pow(rand(),1.27)*530
-   const a=j*1.5708+4.3*Math.log(1+r/180)+range(-1,1)**3*.95+range(-.12,.12)+.1*sin(r/39+j)
-   const size=range(.6,2.6)
-   g.globalAlpha=range(.18,.91)*(1-r/760)
-   g.fillStyle=i%3?'#ffca6a':'#e2edff'
-   g.fillRect(r*cos(a),r*sin(a),size,size)
-   if(i%17===0)dot(g,i%3?ember:halo,r*cos(a),r*sin(a),8)
-  }
+  const j=i%4,r=77+pow(rand(),1.02)*516
+  const a=j*1.5708+4.3*Math.log(1+r/180)+range(-1,1)**3*.95+range(-.12,.12)+.1*sin(r/39+j)
+  const size=range(.76,2.74),x=r*cos(a),y=r*sin(a)
+  const envelope=ease((r-76)/94)*ease((600-r)/164)
+  g.globalAlpha=range(.28,.93)*(.93-.36*r/600)*envelope
+  g.fillStyle=i%17===0?'#ffc0b9':i%3?'#ffd188':'#d9e8ff'
+  g.fillRect(x,y,size,size)
+  if(i%21===0)dot(g,i%3?ember:halo,x,y,6)
+  if(i%71===0)pointsOfLight.push([x,y,envelope,i*.73])
+ }
  dustCount=end
 }
-function galaxy(t,f,c){
- if(!view||!disk)return
- c.save();c.globalAlpha=view*(1-f);c.translate(0,240);c.scale(portrait?.52:.56,.235)
- c.rotate(t*.046+angle*.21)
- c.drawImage(disk,-1190,-1190,2380,2380);c.restore()
-}
-const snowfield=buffer(1320,276)
-{
- const g=snowfield.getContext('2d');g.scale(2,2);g.translate(330,69)
- for(let p of floor){
-  g.globalAlpha=.16*unit(1.7-p.r/185)
-  dot(g,p.phase<3?halo:ember,p.r*cos(p.a),p.r*sin(p.a)*.125+p.y,p.size)
- }
-}
 function ground(t,f,c){
- galaxy(t,f,c)
- const weight=(1-view)*(1-f)
- if(weight<.002)return
- const grown=ease((intro-.28)/1.16)
+ if(f>.999||!disk)return
+ const grow=ease(intro/1.85)
+ const sx=(portrait?.34:.416)+(portrait?.18:.144)*view
+ const sy=(portrait?.118:.103)+(portrait?.117:.132)*view
+ const scale=(.32+.68*grow)*1190/680,spin=t*.046+angle*.21
+ const u=scale*sx,v=scale*sy,cosA=cos(spin),sinA=sin(spin)
  c.save()
- c.translate(0,256);c.scale(1,.66);c.translate(0,-241)
- c.globalAlpha=weight
- c.globalCompositeOperation='source-over'
- corona(c,0,241,234,['#000105ef','#030613e5','#02050b88','#03081500'],1.09,.16)
- corona(c,0,237,165,['#100d08ec','#02030adc','#02081900'],1.1,.115)
+ c.translate(0,251-11*view)
  c.globalCompositeOperation='lighter'
- const r=56+174*grown
- corona(c,0,239,r,['#ffdc9559','#ffcf8a23','#ffcc6600'],1.13,.132)
- corona(c,0,246,r,['#fce4ba34','#fdd69510','#cda25800'],1.26,.22)
- c.globalAlpha=weight*(.14+.54*grown)
- c.drawImage(snowfield,-330,174,660,138)
- for(let i=0;i<34;i++){
-  const x=118*cos(i*2.4+t*.145),v=sin(i*2.4+t*.145)
-  c.globalAlpha=weight*grown*(.06+.11*(.5+v*.5))
-  dot(c,ember,x,239+v*10,9+4*v)
+ c.globalAlpha=(1-f)*(.94+.06*view)
+ c.save();c.scale(u,v);c.rotate(spin);c.drawImage(disk,-680,-680);c.restore()
+ // These points stay round even along the foreshortened edges of the spiral.
+ for(let i=0;i<pointsOfLight.length;i++){
+  const [x,y,fade,p]=pointsOfLight[i]
+  const glow=.5+.5*sin(t*1.34+p)
+  c.globalAlpha=fade*(1-f)*(.2+.72*glow)
+  const px=u*(x*cosA-y*sinA),py=v*(x*sinA+y*cosA)
+  dot(c,i%3?ember:halo,px,py,1.4+2.6*glow)
+  if(i%7===0&&glow>.67)dot(c,i%2?gold:white,px,py,9*ease((glow-.67)*3))
  }
  c.restore()
 }
@@ -871,43 +859,61 @@ function nova(){
  }
  c.restore()
 }
-// Each visible run is a closed, tapered strip, never a row of rectangular stamps.
-function silkFold(lo,hi,tint){
- c.fillStyle=tint
- for(let i=0;i<=steps;){
-  if(strip[i*4+3]<=.001){i++;continue}
-  const start=Math.max(0,i-1)
-  while(i<=steps&&strip[i*4+3]>.001)i++
-  const finish=Math.min(i,steps)
+// Front arcs are projected sections of three garlands on the rotating fir.
+const tiers=[[-136,63,33],[-11,112,38],[103,161,43]]
+function crystalChain(t,turn,f){
+ if(f>.999||intro<1.65)return
+ c.save();c.lineCap='round';c.lineJoin='round';c.globalCompositeOperation='source-over'
+ for(let i=0;i<tiers.length;i++){
+  const [height,radius,sag]=tiers[i]
+  const alpha=(1-f)*ease((intro-1.65-(2-i)*.53)/.67)*(1-.33*opening)
+  if(alpha<.002)continue
+  function mount(a){
+   const z=sin(a),r=radius*(1+.052*z),x=r*cos(a)
+   const y=height+(sag+11*view)*z+7*cos(a)+3.5*sin(2*(a-turn)+i)+1.5*cos(5*(a-turn))
+   return [x,y]
+  }
+  const shade=c.createLinearGradient(-radius,0,radius,0)
+  shade.addColorStop(0,'#efe4ae00')
+  shade.addColorStop(.075,'#f5ce81cc')
+  shade.addColorStop(.48,'#ffedba')
+  shade.addColorStop(.94,'#f6c672c7')
+  shade.addColorStop(1,'#e4b96800')
   c.beginPath()
-  for(let n=start;n<=finish;n++){
-   const j=n*4
-   c.lineTo(strip[j],strip[j+1]+lo*strip[j+2])
+  for(let k=0;k<=80;k++)c.lineTo(...mount(k*PI/80))
+  c.globalAlpha=.51*alpha;c.strokeStyle='#502000';c.lineWidth=2.45;c.stroke()
+  c.globalAlpha=alpha;c.strokeStyle=shade;c.lineWidth=1.38;c.stroke()
+  // Swivels travel with the tree, but gravity keeps the drops vertical.
+  for(let k=0;k<16;k++){
+   const a=turn+2.76+PI/2+(k-4)*PI/8+.045*(i-1)
+   const z=sin(a),vis=ease((z-.11)/.41)
+   if(vis<.005)continue
+   const [x,y]=mount(a),isFlake=k%2===0
+   const len=(isFlake?25+2.6*i:11)+2*sin(7*k)
+   const shake=.038*sin(t*1.35+k)+wind*(.22+.09*sin(flutter+k))
+   const px=x+sin(shake)*len,py=y+cos(shake)*len
+   const light=.5+.5*sin(1.6*t+2.37*k+3*i)
+   c.globalAlpha=alpha*vis
+   c.beginPath();c.moveTo(x,y);c.lineTo(px,py)
+   c.strokeStyle='#f8db94';c.lineWidth=.98;c.stroke()
+   dot(c,ember,x,y,4.2)
+   if(isFlake){
+    c.save();c.translate(px,py);c.rotate(.37*k-shake*.8+.08*sin(t+k))
+    c.shadowColor='#03101c';c.shadowBlur=3
+    dot(c,decorations[1],0,0,11.8+2.2*i);c.restore()
+   }
+   c.save();c.globalCompositeOperation='lighter'
+   dot(c,isFlake?white:gold,px,py,(isFlake?3.5:5)+5*light**7)
+   c.restore()
   }
-  for(let n=finish;n>=start;n--){
-   const j=n*4
-   c.lineTo(strip[j],strip[j+1]+hi*strip[j+2])
+  for(let k=0;k<2;k++){
+   const a=turn+2.76+PI/2+(i===1?-1:1)*[1.048,.91,1][i]+k*PI
+   const z=sin(a)
+   if(z<=.12)continue
+   c.save();c.globalAlpha=alpha*ease((z-.12)/.35)
+   c.translate(...mount(a));c.rotate(-.19*cos(a)+.07*wind)
+   const s=.59+.085*i;c.scale(s,s);drawKnot(t);c.restore()
   }
-  c.closePath();c.fill()
- }
-}
-function trails(t,f){
- if(intro<1.08||f>=1)return
- c.save()
- c.globalCompositeOperation='source-over'
- c.globalAlpha=(1-f)*ease((intro-1.08)/.28)
- silkFold(-.54,.54,'#d99f6436')
- silkFold(-.34,.33,'#ff9aa65a')
- silkFold(-.24,.005,'#ffedc459')
- silkFold(.14,.45,'#ff759a63')
- const j=4*steps
- const visible=strip[j+3]
- if(visible>.001){
-  // The top of the two folds and the centre of the clasp share this final vertex.
-  c.globalAlpha*=visible
-  c.translate(strip[j],strip[j+1])
-  c.rotate(-.09+.16*wind+.05*sin(1.6*t))
-  drawKnot(t)
  }
  c.restore()
 }
@@ -918,7 +924,7 @@ function drawKnot(t){
  for(const side of [-1,1]){
   c.save();c.scale(side,1)
   const fold=c.createLinearGradient(0,-33,6,22)
-  ;['#680e29','#e14867','#ff9eaa','#9f1436','#640b27'].forEach((cold,i)=>fold.addColorStop(i*.25,cold))
+  ;['#4f0922','#b91440','#eb7986','#92112e','#590a23'].forEach((cold,i)=>fold.addColorStop(i*.25,cold))
   c.save();c.rotate(.13*side*wind+.07*opening*sin(flutter+side))
   c.fillStyle=fold;c.fill(new Path2D('M3 1 C13 11 17 27 39 36 L26 39 L25 52 Q6 39 2 6Z'))
   c.restore()
@@ -951,19 +957,24 @@ function paint(list,t,turn,f,mode){
  for(let i=0,n=list.length;i<n;i++){
 
   if(!mode&&i%4!==0)continue
-  const p=list[i],strand=p.ribbon!==undefined
+  const p=list[i],strand=p.trail!==undefined
   const height=unit((224-p.y)/477)
   const age=intro-.04-1.74*height-.30*p.lag/.18
-  const rise=reduced||strand||mode===2?1:ease(age/(.85+.64*height))
+  const rise=reduced||mode===2?1:ease(age/(.85+.64*height))
   const b=f>0?ease((f-p.lag)/.82):0
-  const si=strand?Math.round(p.ribbon*steps)*4:0
-  const appear=mode===2?ease((intro-2.89-(i*7%9)*.145)/.5):strand?Math.max(strip[si+3],b,wish):ease(age/.29)*(.18+.82*rise)
+  const si=strand?(p.arm*stride+Math.round(p.trail*170))*4:0
+  const appear=mode===2?ease((intro-2.89-(i*7%9)*.145)/.5):ease(age/.29)*(.18+.82*rise)
   if(appear<=0)continue
   const a=p.a+turn+spiral(height,rise),depth=sin(a)
   const radius=rise>=1?p.r:(16+36*abs(p.sx))*(1-rise)+p.r*rise+sin(PI*rise)*(33+18*p.sz)
   const z=depth*radius,k=980/(980-z)
   let x=cos(a)*radius*k,y=(232+p.sy*10)*(1-rise)+p.y*rise+z*tilt
-  if(strand){x=strip[si];y=strip[si+1]+p.bias*strip[si+2]}
+  const gust=strand?ease(opening/.42):0
+  if(gust>0){
+   const blur=paths[si+2]*(.05+pow(p.lag/.18,2)*1.18)
+   x+=gust*(paths[si]+p.sx*blur-x)
+   y+=gust*(paths[si+1]+p.sy*blur-y)
+  }
   let front=0
   if(b>0){
    front=p.sz*co+p.sx*sn
@@ -985,8 +996,8 @@ function paint(list,t,turn,f,mode){
   if(glow<.03)continue
   let alpha=glow*p.opacity*(.64+.35*depth)
   if(mode===2)alpha=ease((depth+.21)/.58)
-  if(strand)alpha*=ease((1-p.ribbon)/.024)*strip[si+3]
-  c.globalAlpha=unit(appear*(alpha*(1-b)+glow*p.opacity*b*(.6+.27*front))*(mode===0?(strand ? .29 : .89-.27*view):1)*(mode===2?(1-f)*(1-wish):1-.36*wish)*(1+.52*(1-ease(abs(p.y-sweep)/52))))
+  if(strand)alpha*=.11*(1-gust)+gust*paths[si+3]*(.41+.59*unit(opening))
+  c.globalAlpha=unit(appear*(alpha*(1-b)+glow*p.opacity*b*(.6+.27*front))*(mode===0?(strand ? .89 : .89-.27*view):1)*(mode===2?(1-f)*(1-wish):1-.36*wish)*(1+.52*(1-ease(abs(p.y-sweep)/52))))
   let r=p.size*k*(mode===0?1.64:1)*(mode===1?glow+.15:mode===0?1+.26*view:1)
   if(mode===2){
    if(c.globalAlpha<.02)continue
@@ -999,7 +1010,7 @@ function paint(list,t,turn,f,mode){
    if(glow>.69){c.fillStyle='#fffdf2';c.beginPath();c.moveTo(x,y-2.7);c.lineTo(x+1.9,y);c.lineTo(x,y+2.7);c.lineTo(x-1.9,y);c.fill()}
   }else if(mode===0&&r<4.2){
    const side=Math.max(.72/(U*dpr),r*.57)
-   c.fillStyle=(strand&&p.bias>.18||p.lag<.01||wish>.55&&p.phase<2)?'#ff95b1':p.phase<2.8?'#dbe5fa':'#ffde98'
+   c.fillStyle=(strand&&p.arm===1||p.lag<.01||wish>.55&&p.phase<2)?'#ff95b1':p.phase<2.8?'#dbe5fa':'#ffde98'
    c.fillRect(x-side/2,y-side/2,side,side)
   }else dot(c,p.img,x,y,r)
  }
@@ -1076,7 +1087,7 @@ function reveal(t){
 function replay(){
  cancelScroll()
  ready=false;scene.classList.add('starting');scene.classList.remove('spread','idle')
- goal=spread=travel=target=view=wish=opening=throwTarget=wind=windSpeed=liftSpeed=flutter=pull=velocity=0
+ goal=spread=travel=target=view=wish=opening=throwTarget=wind=windSpeed=flutter=pull=velocity=0
  lastStar=-1000;wishTime=-1;drag=null
  clock=intro=last=0;angle=-2.76
  $('#scatter span').textContent='散开星光'
@@ -1095,7 +1106,7 @@ function frame(ms){
  }
  if(intro<duration)intro=Math.min(duration,intro+dt)
  reveal(intro)
- if(intro>3.7&&dustCount<22000)prepareDust()
+ if(dustCount<22000)prepareDust()
  const delta=target-travel
  travel+=Math.sign(delta)*Math.min(abs(delta),dt*(drag?.vertical?1.32:.53))
  view=ease(travel)
@@ -1117,7 +1128,7 @@ function frame(ms){
  zoom=1-far*(portrait?.18:.16)
  tilt=.146+far*.185
  U=baseScale()*zoom
- advanceSilk(dt)
+ advanceWind(dt)
  if(auto)clock+=dt
  if(active&&!drag&&wishTime<0){
   if(auto&&intro>=5.14&&!(matchMedia('(hover: hover)').matches&&$('#frames').matches(':hover')))angle+=dt*.135
@@ -1127,14 +1138,15 @@ function frame(ms){
  const f=ease(spread),t=clock
  c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.clearRect(0,0,canvas.width,canvas.height)
  c.setTransform(dpr,0,0,dpr,0,0);c.globalCompositeOperation='lighter'
- shapeSilk(t,angle)
+ if(opening>.001)shapeTrails(angle)
  place(t,angle,f)
  snow(t);meteor(t)
  c.globalAlpha=1;c.translate(x0,y0);c.scale(U,U)
  under.setTransform(1,0,0,1,0,0);under.clearRect(0,0,surface.width,surface.height)
  under.setTransform(dpr*U,0,0,dpr*U,x0*dpr,y0*dpr);under.globalCompositeOperation='lighter'
  ground(t,1-(1-f)*(1-wish)*ease(intro/1.22),under)
- if(drawGPU)drawGPU(t,f);else paint(particles,t,angle,f,0);trails(t,1-(1-f)*(1-wish))
+ if(drawGPU)drawGPU(t,f);else paint(particles,t,angle,f,0)
+ crystalChain(t,angle,1-(1-f)*(1-wish))
  if(!drawGPU){c.globalCompositeOperation='source-over';paint(ornaments,t,angle,f,2)}
  c.globalCompositeOperation='lighter'
  if(drawGPU&&spread<1&&wish<1){
