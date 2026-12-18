@@ -675,7 +675,7 @@ function resize(){
   g.globalAlpha=.58
   g.drawImage(fjord,0,0,fjord.naturalWidth,fjord.naturalHeight*.765,(W-w)/2,top,w,h*.765)
   g.globalAlpha=1
-  const depth=g.createLinearGradient(0,top+h*.675,0,lakeEnd-1)
+  const depth=g.createLinearGradient(0,top+h*.675,0,lakeEnd-2)
   depth.addColorStop(0,'#07132700');depth.addColorStop(1,'#071327')
   g.fillStyle=depth;g.fillRect(0,top+h*.675,W,H)
   const blend=g.createLinearGradient(0,top,0,top+h)
@@ -927,7 +927,7 @@ const bursts=[0,0,0]
 function winter(t,fade){
  bursts.fill(0)
  if(!fade)return
- const time=t/.635,shore=y0+173*U
+ const time=t/.635,shore=y0+173*U-Math.min(H*1.07,W*.91)*.17
  c.save()
  if(!reduced){
   for(let j=0;j<3;j++){
@@ -943,7 +943,7 @@ function winter(t,fade){
  function burst(j,p,n,amount){
   if(p<=0||p>=1||amount<.01)return
   const x=W*([.16,.818,.878][j]+.022*sin(n*11))
-  const y=j===2?Math.min(shore-H*.092,H*.46):H*(portrait?.213:.245)+H*.035*cos(n*4)
+  const y=j===2?Math.min(y0+173*U-H*.092,H*.46):H*(portrait?.213:.245)+H*.035*cos(n*4)
   const radius=Math.min(W*.135,H*.104)*(j===2?.72:1)
   const bright=fade*amount*ease(p*10)*(1-ease((p-.29)/.71))
   const color=['#ffd398','#ffa0c6','#c5ddff'][n%3],spark=[ember,rose,white][n%3]
