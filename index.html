@@ -571,7 +571,7 @@ function batch(){
  vec4 river(){
   vec2 size=vec2(textureSize(mirror,0)),p=gl_FragCoord.xy;
   float t=water.x,u=water.y,y=(water.z-p.y)/u,x=(p.x-size.x*.5)/u;
-  float z=max(0.,y+62.),nearby=z/(z+180.);
+  float z=max(0.,y+174.),nearby=z/(z+180.);
   vec2 uv=vec2(x/(25.+.075*z),log(1.+z*.006)*65.);
   float a=noise(uv*.56+vec2(t*.26,-t*.93));
   float b=noise(uv*vec2(1.13,1.98)+vec2(-t*.42,t*1.52+a));
@@ -596,10 +596,12 @@ function batch(){
    vec2 offset=blur*vec2(float(i)*.71,sin(float(i)*2.4));
    image+=.10*(sampleTree(q+offset)+sampleTree(q-offset));
   }
-  float mask=smoothstep(-54.,8.,y)*(.13+.87*smoothstep(-12.,10.,y))*water.w; base=mix(vec3(.063,.145,.227),base,smoothstep(-54.,24.,y));
+  float bank=smoothstep(-174.,38.,y);
+  float mask=bank*water.w;
+  base*=.76+.24*smoothstep(-122.,140.,y);
   float fade=exp(-h*.0043)*(1.-smoothstep(404.,510.,h));
   vec3 reflectLight=image*fade*(1.04+.39*wave)*vec3(1.18,.99,.76)*smoothstep(-6.,10.,y);
-  return vec4((base+reflectLight)*mask,mask);
+  return vec4((base+reflectLight)*mask,mask*smoothstep(-10.,26.,y));
  }
  in vec3 color;out vec4 pixel;
  void main(){if(lake){pixel=river();return;}vec2 v=gl_PointCoord-.5;float a=dot(v,v);
@@ -632,7 +634,7 @@ function batch(){
   if(opacity>.001){
    const line=(H-y0-228*U)*dpr
    gl.copyTexSubImage2D(gl.TEXTURE_2D,0,0,0,0,0,w,h)
-   gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,w,Math.ceil(line+55*U*dpr))
+   gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,w,Math.ceil(line+175*U*dpr))
    gl.uniform1i(lake,1);gl.uniform4f(water,t,U*dpr,line,opacity)
    gl.uniform4f(lights,bursts[0],bursts[1],bursts[2],0)
    gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
@@ -668,10 +670,17 @@ function resize(){
  if(fjord&&fjord.naturalWidth){
   const h=Math.min(H*1.07,W*.91),w=Math.max(W,h*1.12)
   const top=y0+173*U-h*.814
-  g.globalAlpha=.58;g.drawImage(fjord,(W-w)/2,top,w,h);g.globalAlpha=1
+  // Keep the fjord only through open water, above the snowy near bank.
+  const lakeEnd=top+h*.765
+  g.globalAlpha=.58
+  g.drawImage(fjord,0,0,fjord.naturalWidth,fjord.naturalHeight*.765,(W-w)/2,top,w,h*.765)
+  g.globalAlpha=1
+  const depth=g.createLinearGradient(0,top+h*.675,0,lakeEnd-1)
+  depth.addColorStop(0,'#07132700');depth.addColorStop(1,'#071327')
+  g.fillStyle=depth;g.fillRect(0,top+h*.675,W,H)
   const blend=g.createLinearGradient(0,top,0,top+h)
   blend.addColorStop(0,'#030819');blend.addColorStop(.23,'#02081511')
-  blend.addColorStop(.64,'#040a164d');blend.addColorStop(.78,'#06112459');blend.addColorStop(.85,'#1523402a');blend.addColorStop(1,'#030711')
+  blend.addColorStop(.64,'#040a164d');blend.addColorStop(.78,'#06112459');blend.addColorStop(.85,'#06112459');blend.addColorStop(1,'#030711')
   g.fillStyle=blend;g.fillRect(0,0,W,H)
   corona(g,x0,y0+117*U,300*U,['#04091afc','#060c1aab','#060c1977','#04091700'],1.17,.68)
 
@@ -920,13 +929,6 @@ function winter(t,fade){
  if(!fade)return
  const time=t/.635,shore=y0+173*U
  c.save()
- for(let i=0;i<18;i++){
-  const x=W*(i%2?.885:.105)+sin(31*i)*Math.min(W*.075,76)
-  const y=shore-6-abs(sin(9*i))*8
-  c.globalAlpha=fade*ease(intro/2.4)*(.43+.14*cos(t+i))
-  dot(c,ember,x,y,4+i%4)
-  c.fillStyle='#ffd89b';c.fillRect(x,y,1.6,1)
- }
  if(!reduced){
   for(let j=0;j<3;j++){
    burst(j,(time-5.88-j*.46)/2.65,j,1-wish)
@@ -964,9 +966,9 @@ function reflection(t,fade){
  if(fade<.001)return
  const g=under,w=W/U,h=(H-y0)/U
  g.save();g.globalCompositeOperation='source-over';g.globalAlpha=fade
- const gradient=g.createLinearGradient(0,174,0,h)
- gradient.addColorStop(0,'#10253a');gradient.addColorStop(1,'#020715')
- g.fillStyle=gradient;g.fillRect(-w/2,174,w,h-174)
+ const gradient=g.createLinearGradient(0,80,0,h)
+ gradient.addColorStop(0,'#10253a00');gradient.addColorStop(.45,'#0b1b2e');gradient.addColorStop(1,'#020715')
+ g.fillStyle=gradient;g.fillRect(-w/2,80,w,h-80)
  g.restore()
 }
 function softMirror(t,fade){
