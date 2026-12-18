@@ -736,7 +736,7 @@ function prepareDust(){
 }
 function galaxy(t,f,c){
  if(!view||!disk)return
- c.save();c.globalAlpha=view*(1-f);c.translate(0,240);c.scale(portrait?.72:.73,.325)
+ c.save();c.globalAlpha=view*(1-f);c.translate(0,240);c.scale(portrait?.52:.56,.235)
  c.rotate(t*.046+angle*.21)
  c.drawImage(disk,-1190,-1190,2380,2380);c.restore()
 }
@@ -1029,7 +1029,7 @@ function frame(ms){
  surface.style.opacity=layer.style.opacity=ease(intro/.34)
  const phase=intro<duration?intro-3.12:(clock%16)-.76
  sweep=phase>=0&&phase<=1.8?280-325*phase:800
- zoom=1-far*(portrait?.44:.39)
+ zoom=1-far*(portrait?.18:.16)
  tilt=.146+far*.185
  U=baseScale()*zoom
  // A short outward sweep and a slower return, independent of the spin.
