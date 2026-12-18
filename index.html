@@ -949,23 +949,15 @@ function place(t,ang,f){
   if(e.tabIndex!==(op<.35?-1:0))e.tabIndex=op<.35?-1:0
  }
 }
-let heartAge=0
 function constellation(t,f){
  if(!view)return
- const h=ease((heartAge-.8)/1.52)*(1-ease((heartAge-4.32)/1.7))
  const size=Math.min(W*.39,H*.309)
- const path=a=>[size*pow(sin(a),3),-size*(13*cos(a)-5*cos(2*a)-2*cos(3*a)-cos(4*a))/16]
  c.save();c.translate(x0,y0);c.globalCompositeOperation='lighter'
- if(h>.01){
-  c.globalAlpha=h*.78;c.strokeStyle='#ffd78a';c.lineWidth=1;c.beginPath()
-  for(let i=0;i<=150;i++)c.lineTo(...path(TAU*i/150))
-  c.stroke()
- }
  for(let i=0;i<slots.length;i++){
-  const a=i*TAU/slots.length+t*.075,r=size*(.68+.42*sin(5*i)**2),p=path(i*TAU/slots.length)
+  const a=i*TAU/slots.length+t*.075,r=size*(.68+.42*sin(5*i)**2)
   let x=slots[i].starX,y=slots[i].starY
   const b=ease((view-.32)/.68)
-  x+=b*((1-h)*r*cos(a)+h*p[0]-x);y+=b*((1-h)*r*.7*sin(a)+h*p[1]-y)
+  x+=b*(r*cos(a)-x);y+=b*(r*.7*sin(a)-y)
   c.globalAlpha=ease(view*2)*(1-f);dot(c,i%2?white:gold,x,y,14+4*sin(t*2+i))
  }
  c.restore()
@@ -999,7 +991,7 @@ function reveal(t){
 function replay(){
  cancelScroll()
  ready=false;scene.classList.add('starting');scene.classList.remove('spread','idle')
- goal=spread=travel=target=heartAge=view=wish=opening=throwTarget=velocity=0
+ goal=spread=travel=target=view=wish=opening=throwTarget=velocity=0
  lastStar=-1000;wishTime=-1;drag=null
  clock=intro=last=0;angle=-2.76
  $('#scatter span').textContent='散开星光'
@@ -1023,8 +1015,6 @@ function frame(ms){
  travel+=Math.sign(delta)*Math.min(abs(delta),dt*(drag?.vertical?1.32:.53))
  view=ease(travel)
  const far=view
- if(view<.98)heartAge=0
- else if(auto)heartAge+=seconds
  if(wishTime>=0){
   wishTime+=seconds
   wish=ease(wishTime/1.45)*(1-ease((wishTime-3.45)/1.55))
