@@ -426,7 +426,8 @@ function meteor(t){
 }
 const surface=buffer(1),under=surface.getContext('2d')
 sky.id='sky';canvas.before(sky,silkSky,veil,surface,layer)
-const TOTAL=300000
+const TOTAL=400000
+let lakeY=0,skyRevision=0
 // One continuous envelope. A new gesture takes over the current drift, even during the return.
 let energy=0,wind=0,heading=0,drive=0,releaseLevel=0,windAge=9,landing=0
 function swing(delta){
@@ -481,6 +482,17 @@ function buildPoints(){
   push(y,x,j,range(.52,1.55),(.12+.26*k)*(j%2?.42:1),-2)
  }
  for(let i=0;i<30000;i++)push(rand(),rand(),rand()*TAU,range(.6,1.6),rand()**4*.32,-15)
+ // Smaller pinpoints inside the boughs, especially below the widest gaps.
+ const savedSeed=seed
+ for(let i=0;i<TOTAL-300000;i++){
+  const row=Math.floor(14*pow(rand(),.49)),f=(row+1)/14
+  const a=TAU*rand(),q=.20+.76*pow(rand(),.61)
+  const r=q*(9+187*f)*(1+.052*sin(a*5+row)+.047*cos(a*8-row))
+  const y=-262+450*f+42*q-24*pow(q,5)+(7*sin(3*a+row)+4.7*sin(8*a+row*.7)+3.5*cos(15*a-row))*q
+  const rare=rand()**19
+  push(y+range(-1,1)*(row===13?13:22)-6,r,a,range(.66,1.34)+rare*.78,(.079+.058*q+.088*rare)*(.72+.28*f),-3)
+ }
+ seed=savedSeed
  if(idx!==data.length)throw Error('point count')
  return data
 }
@@ -586,8 +598,8 @@ function batch(){
  float d=geom.w*k*u*cam.w*(1.+.17*far);
  float size=d*1.94*mix(1.,1.66+.57*depth,b)*(1.-.4*wish);
  gl_PointSize=max(1.25,size);
- power=mix(power,.29+.14*depth,b);
- power=mix(power,.135,wish);
+ power=mix(power,.245+.12*depth,b);
+ power=mix(power,.106,wish);
  hue=mix(hue,mix(vec3(1.,.79,.44),vec3(1.,.33,.53),.5+.43*sin(3.*attr.x+tm*.65)),wish);
  if(!star&&!skyPoint&&q<0.&&attr.w<.0016){
   hue+=vec3(.16,.04,.25)*pow(twinkle,6.);
@@ -597,7 +609,8 @@ function batch(){
  compile(gl.FRAGMENT_SHADER,`#version 300 es
  precision highp float;
  uniform bool lake;
- uniform sampler2D mirror;
+ uniform highp sampler2D mirror,panorama;
+ uniform vec4 screen;
  uniform vec4 water;
  uniform vec4 lights;
  float hash(vec2 p){
@@ -612,41 +625,45 @@ function batch(){
  }
  vec4 river(){
   vec2 size=vec2(textureSize(mirror,0)),p=gl_FragCoord.xy;
-  float t=water.x,u=water.y,y=(water.z-p.y)/u,x=(p.x-size.x*.5)/u;
-  float z=max(0.,y+174.),nearby=z/(z+180.);
-  vec2 uv=vec2(x/(25.+.075*z),log(1.+z*.006)*65.);
-  float a=noise(uv*.56+vec2(t*.26,-t*.93));
-  float b=noise(uv*vec2(1.13,1.98)+vec2(-t*.42,t*1.52+a));
-  float d=noise(uv*vec2(2.8,4.)+vec2(t*.74,-t*2.1+b));
-  float wave=a+.63*b+.28*d;
-  float ripple=wave*(.4+nearby);
-  vec3 base=mix(vec3(.052,.119,.185),vec3(.008,.022,.055),smoothstep(0.,540.,z));
-  base*=.91+.57*wave+.28*b;
+  float t=water.x,u=water.y,y=(water.z-p.y)/u,x=(p.x-screen.z*size.x/screen.x)/u;
+  // One surface from the photographed shore to the bottom of the viewport.
+  float z=max(0.,(lights.w-p.y)/u),nearby=z/(z+205.);
+  float mask=smoothstep(0.,32.,z)*water.w;
+  vec2 uv=vec2((p.x-.5*size.x)/u/(16.+.074*z),log(1.+z*.007)*86.);
+  float a=noise(uv*.57+vec2(t*.24,-t*.82));
+  float b=noise(uv*vec2(1.24,1.9)+vec2(-t*.43,t*1.31+a*.76));
+  float d=noise(uv*vec2(3.1,4.6)+vec2(t*.65,-t*2.05+b*.73));
+  float wave=a+.62*b+.31*d;
+  float ripple=wave*(.25+nearby);
+  vec2 offset=vec2(5.*wave+2.6*b,2.*wave+1.2*d)*u*nearby;
+  vec2 st=(vec2(p.x,size.y-p.y)+offset)/size;
+  vec3 base=texture(panorama,st).rgb*.84+vec3(.003,.006,.014);
   float side=p.x/size.x;
-  float sheen=.5+.5*sin(side*16.+a*.9+t*.33);
-  base+=mix(vec3(.018,.09,.092),vec3(.106,.037,.084),sheen)*(.54+wave*.63)*exp(-z*.004);
+  float sheen=.5+.5*sin(side*14.+a*.77+t*.21);
+  float gleam=pow(max(0.,wave+.25),3.)*.032;
+  base+=mix(vec3(.009,.041,.046),vec3(.044,.017,.04),sheen)*(.55+.34*wave)*nearby;
+  base*=1.+nearby*(.85*wave+.32*b);
+  base+=vec3(.47,.71,1.)*gleam*nearby;
   for(int j=0;j<3;j++){
    float off=side-(j==0?.16:j==1?.818:.878)+ripple*.057;
    base+=vec3(1.,.59,.39)*lights[j]*exp(-abs(off)*22.-z*.005)*max(0.,.36+wave);
   }
   float h=max(y,0.);
-  float shift=ripple*(6.+.14*h)+2.*sin(uv.y*.43+t);
-  vec2 q=vec2(p.x+(shift*.59+6.*b)*u,water.z+(h*1.09+shift*1.6)*u);
-  vec2 blur=u*vec2(1.4+.023*h,1.+.012*h);
+  float shift=ripple*(5.+.13*h)+1.4*sin(uv.y*.43+t);
+  vec2 q=vec2(p.x+(shift*.53+4.8*b)*u,water.z+(h*1.04+shift*1.36)*u);
+  vec2 blur=u*vec2(1.55+.032*h,1.1+.018*h);
   vec3 image=vec3(0.);
-  if(y> -6. && y<510. && abs(x)<370.){
-  image=sampleTree(q)*.2;
-  for(int i=1;i<=4;i++){
-   vec2 offset=blur*vec2(float(i)*.71,sin(float(i)*2.4));
-   image+=.10*(sampleTree(q+offset)+sampleTree(q-offset));
+  if(y> -7. && y<510. && abs(x)<370.){
+   image=sampleTree(q)*.16;
+   for(int i=1;i<=4;i++){
+    vec2 delta=blur*vec2(float(i)*.65,sin(float(i)*2.4));
+    image+=.105*(sampleTree(q+delta)+sampleTree(q-delta));
+   }
   }
-  }
-  float bank=smoothstep(-174.,38.,y);
-  float mask=bank*water.w;
-  base*=.76+.24*smoothstep(-122.,140.,y);
-  float fade=exp(-h*.0043)*(1.-smoothstep(404.,510.,h));
-  vec3 reflectLight=image*fade*(1.04+.39*wave)*vec3(1.18,.99,.76)*smoothstep(-6.,10.,y);
-  return vec4((base+reflectLight)*mask,mask*smoothstep(-10.,26.,y));
+  float fade=exp(-h*.005)*(1.-smoothstep(404.,510.,h));
+  vec3 reflectLight=image*fade*(.81+.4*wave)*vec3(1.15,1.,.84)*smoothstep(-7.,11.,y);
+  vec3 above=sampleTree(p)*(1.-smoothstep(-6.,12.,y));
+  return vec4((base+above+reflectLight)*mask,mask);
  }
  in vec3 color;out vec4 pixel;
  void main(){if(lake){pixel=river();return;}vec2 v=gl_PointCoord-.5;float a=dot(v,v);
@@ -659,7 +676,13 @@ function batch(){
  gl.bindTexture(gl.TEXTURE_2D,mirror)
  for(const flag of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,flag,gl.CLAMP_TO_EDGE)
  for(const flag of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,flag,gl.LINEAR)
- let mw=0,mh=0
+ gl.uniform1i(gl.getUniformLocation(program,'panorama'),1)
+ const panorama=gl.createTexture()
+ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,panorama)
+ for(const flag of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,flag,gl.CLAMP_TO_EDGE)
+ for(const flag of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,flag,gl.LINEAR)
+ gl.activeTexture(gl.TEXTURE0)
+ let mw=0,mh=0,uploaded=-1
  const data=buildPoints()
  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)
  for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.FLOAT,false,48,16*i)}
@@ -670,19 +693,25 @@ function batch(){
   if(mw!==w||mh!==h){
    mw=w;mh=h;gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
   }
+  if(uploaded!==skyRevision){
+   gl.activeTexture(gl.TEXTURE1)
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sky)
+   gl.activeTexture(gl.TEXTURE0);uploaded=skyRevision
+  }
   gl.uniform1f(loc[5],landing)
   gl.viewport(0,0,layer.width,layer.height);gl.clear(gl.COLOR_BUFFER_BIT)
   gl.uniform4f(loc[0],W,H,x0,y0);gl.uniform4f(loc[1],t,angle,intro,f)
   gl.uniform4f(loc[2],U,view,tilt,dpr);gl.uniform4f(loc[3],energy,wind,wish,sweep)
   gl.drawArrays(gl.POINTS,0,TOTAL)
-  const opacity=(1-view)*(1-f)*(1-wish)*ease(intro/1.75)
+  const opacity=(1-ease(view*1.6))*(1-f)*(1-wish)*ease(intro/1.75)
   if(opacity>.001){
    const line=(H-y0-228*U)*dpr
-   const lo=Math.max(0,Math.floor(line-80*U*dpr)),hi=Math.min(h,Math.ceil(line+735*U*dpr))
+   const shore=h-lakeY*dpr
+   const lo=Math.max(0,Math.floor(line-80*U*dpr)),hi=Math.min(h,Math.ceil(Math.max(shore+1,line+735*U*dpr)))
    gl.copyTexSubImage2D(gl.TEXTURE_2D,0,0,lo,0,lo,w,hi-lo)
-   gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,w,Math.ceil(line+175*U*dpr))
+   gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,w,Math.ceil(shore))
    gl.uniform1i(lake,1);gl.uniform4f(water,t,U*dpr,line,opacity)
-   gl.uniform4f(lights,bursts[0],bursts[1],bursts[2],0)
+   gl.uniform4f(lights,bursts[0],bursts[1],bursts[2],shore)
    gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
    gl.drawArrays(gl.TRIANGLES,0,3)
    gl.disable(gl.SCISSOR_TEST);gl.blendFunc(gl.ONE,gl.ONE);gl.uniform1i(lake,0)
@@ -713,20 +742,24 @@ function resize(){
  g.scale(dpr,dpr);const bg=g.createLinearGradient(0,0,0,H)
  bg.addColorStop(0,'#020514');bg.addColorStop(.64,'#09192a');bg.addColorStop(1,'#030611')
  g.fillStyle=bg;g.fillRect(0,0,W,H)
+ skyRevision++
+ lakeY=y0+173*U-Math.min(H*1.07,W*.91)*.17
  if(fjord&&fjord.naturalWidth){
   const h=Math.min(H*1.07,W*.91),w=Math.max(W,h*1.12)
-  const top=y0+173*U-h*.814
-  // Keep the fjord only through open water, above the snowy near bank.
-  const lakeEnd=top+h*.765
+  const top=lakeY-h*.644
+  // Extend only the original open water. Keep the mountain silhouettes and
+  // window reflections registered with the shore at every aspect ratio.
+  const cut=.656,join=top+h*cut
   g.globalAlpha=.58
-  g.drawImage(fjord,0,0,fjord.naturalWidth,fjord.naturalHeight*.765,(W-w)/2,top,w,h*.765)
+  g.drawImage(fjord,0,0,fjord.naturalWidth,fjord.naturalHeight*cut,(W-w)/2,top,w,h*cut)
+  g.drawImage(fjord,0,fjord.naturalHeight*cut,fjord.naturalWidth,fjord.naturalHeight*(.776-cut),(W-w)/2,join-.5,w,H-join+1)
   g.globalAlpha=1
-  const depth=g.createLinearGradient(0,top+h*.675,0,lakeEnd-2)
-  depth.addColorStop(0,'#07132700');depth.addColorStop(1,'#071327')
-  g.fillStyle=depth;g.fillRect(0,top+h*.675,W,H)
+  const depth=g.createLinearGradient(0,lakeY,0,H)
+  depth.addColorStop(0,'#050d1c00');depth.addColorStop(.56,'#07142a60');depth.addColorStop(1,'#040917c9')
+  g.fillStyle=depth;g.fillRect(0,lakeY,W,H-lakeY)
   const blend=g.createLinearGradient(0,top,0,top+h)
   blend.addColorStop(0,'#030819');blend.addColorStop(.23,'#02081511')
-  blend.addColorStop(.64,'#040a164d');blend.addColorStop(.78,'#06112459');blend.addColorStop(.85,'#06112459');blend.addColorStop(1,'#030711')
+  blend.addColorStop(.64,'#040a164d');blend.addColorStop(1,'#06112445')
   g.fillStyle=blend;g.fillRect(0,0,W,H)
   corona(g,x0,y0+117*U,300*U,['#04091afc','#060c1aab','#060c1977','#04091700'],1.17,.68)
 
@@ -739,7 +772,7 @@ function resize(){
  }
  for(let j=0;j<W*H/1100;j++){
   const x=rand()*W,y=rand()*H
-  g.globalAlpha=range(.06,.49)
+  g.globalAlpha=range(.06,.49)*(1-ease((y-lakeY)/18))
   dot(g,rand()<.52?ember:halo,x,y,range(.6,2))
  }
  g.globalAlpha=1;seed=previousSeed
@@ -848,7 +881,7 @@ function paint(list,t,turn,f,mode){
  const ax=W/U,ay=H/U,sn=sin(turn),co=cos(turn)
  for(let i=0,n=list.length;i<n;i++){
 
-  if(!mode&&i%4!==0)continue
+  if(!mode&&i%3!==0)continue
   const p=list[i]
   const height=unit((224-p.y)/477)
   const age=intro-.04-1.74*height-.30*p.lag/.18
@@ -1030,15 +1063,6 @@ function winter(t,fade){
  }
  c.restore()
 }
-function reflection(t,fade){
- if(fade<.001)return
- const g=under,w=W/U,h=(H-y0)/U
- g.save();g.globalCompositeOperation='source-over';g.globalAlpha=fade
- const gradient=g.createLinearGradient(0,80,0,h)
- gradient.addColorStop(0,'#10253a00');gradient.addColorStop(.45,'#0b1b2e');gradient.addColorStop(1,'#020715')
- g.fillStyle=gradient;g.fillRect(-w/2,80,w,h-80)
- g.restore()
-}
 function softMirror(t,fade){
  if(fade<.001)return
  c.save();c.globalCompositeOperation='source-over'
@@ -1130,7 +1154,7 @@ function frame(ms){
  $('#starWords').style.opacity=wordsAlpha
  // Count reading time only after the last line finishes its entrance.
  const entrance=reduced?0:2.25 // 1.25s stagger + 1s transition
- const timeout=entrance+15
+ const timeout=entrance+5
  if(view<=.08 || (view<=.72 && letterAge<timeout))letterAge=0
  else if(letterAge>=timeout || (letterVisible && (letterAge<entrance || view>=.95))){
   letterAge=Math.min(letterAge+seconds,timeout+2.4)
@@ -1183,7 +1207,6 @@ function frame(ms){
  c.globalAlpha=1;c.translate(x0,y0);c.scale(U,U)
  under.setTransform(1,0,0,1,0,0);under.clearRect(0,0,surface.width,surface.height)
  under.setTransform(dpr*U,0,0,dpr*U,x0*dpr,y0*dpr);under.globalCompositeOperation='lighter'
- reflection(t,(1-f)*(1-wish)*(1-view)*ease((intro-.4)/2.4))
  ground(t,1-view*(1-f)*(1-wish)*ease(intro/1.22),under)
  if(drawGPU)drawGPU(t,f);else paint(particles,t,angle,f,0)
  c.globalCompositeOperation='lighter'
