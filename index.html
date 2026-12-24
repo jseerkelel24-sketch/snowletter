@@ -1128,13 +1128,21 @@ function frame(ms){
  }
  const wordsAlpha=ease(wishTime-1.5)*(1-ease(wishTime-7.5))
  $('#starWords').style.opacity=wordsAlpha
- const reading=view>.72
+ // Count reading time only after the last line finishes its entrance.
+ const entrance=reduced?0:2.25 // 1.25s stagger + 1s transition
+ const timeout=entrance+15
+ if(view<=.08 || (view<=.72 && letterAge<timeout))letterAge=0
+ else if(letterAge>=timeout || (letterVisible && (letterAge<entrance || view>=.95))){
+  letterAge=Math.min(letterAge+seconds,timeout+2.4)
+ }
+ const fade=reduced?+(letterAge>=timeout):ease((letterAge-timeout)/1.2)
+ const reading=view>.72&&fade<1
  if(reading!==letterVisible){
   letterVisible=reading
   scene.classList.toggle('reading',reading)
   $('#letter').setAttribute('aria-hidden',String(!reading))
  }
- $('#letter').style.opacity=ease((view-.55)/.4)
+ $('#letter').style.opacity=ease((view-.55)/.4)*(1-fade)
  $('.words').style.opacity=(1-ease(spread*1.95))*ease((intro-3.56)/1.05)*(1-wish)*(1-ease(view*1.67))
  const dusk=ease(intro/1.85)
  silkSky.style.opacity=(1-far)*(.71+.07*sin(clock*.57))*dusk
@@ -1146,10 +1154,12 @@ function frame(ms){
  sweep=phase>=0&&phase<=1.8?280-325*phase:800
  zoom=1-far*(portrait?.18:.16)
  tilt=.146+far*.185
- const shift=ease((view-.08)/.92)
+ const settle=reduced?fade:ease((letterAge-timeout-.6)/1.8)
+ const galaxy=ease((view-.08)/.92)
+ const shift=galaxy*(1-settle)
  x0=W*(.5-(portrait?0:.225)*shift)
  const homeY=portrait?(H<750?.374:.401):.484
- y0=H*(homeY+((portrait?(H<681?.235:.267):.46)-homeY)*shift)
+ y0=H*(homeY+(.46-homeY)*galaxy+(portrait?(H<681?.235:.267)-.46:0)*shift)
  U=baseScale()*zoom
  if(portrait)U+=(Math.min(U,H*(H<681?.00061:.000686))-U)*shift
  advanceWind(dt*1.11)
@@ -1231,7 +1241,7 @@ function lightWish(){
  if(!ready||wishTime>=0||view||target||goal||spread)return
  turnLeft=velocity=0;wishTime=0;clearTimeout(wake.id);scene.classList.add('idle')
 }
-let letterVisible=false,scrollTimer=0,scrollDir=0
+let letterVisible=false,letterAge=0,scrollTimer=0,scrollDir=0
 function cancelScroll(){
  clearTimeout(scrollTimer);scrollDir=0
 }
